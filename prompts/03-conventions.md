@@ -18,7 +18,7 @@ These conventions define formatting, naming, and repository structure.
 - The prose pipeline prompts live in `prompts/prose/` and apply only when that pipeline runs.
 - A project declares which capabilities it uses in its local project rule file, in a `## Capabilities In Use` section listing one backticked capability file per line.
 - A capability the project uses is a rule its tasks follow; a capability it does not declare is not in force, and its rules are not loaded.
-- A project that runs commands in a sandbox or against a live host declares `execution/06-execution-boundary.md`, because that file owns the rule that a failure observed inside the boundary is evidence about the boundary first.
+- A project that runs commands in a sandbox or against a live host declares the execution boundary capability, because that file owns the rule that a failure observed inside the boundary is evidence about the boundary first.
 
 ## 1. Formatting
 

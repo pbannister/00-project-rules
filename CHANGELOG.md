@@ -43,6 +43,21 @@ follows is reversed.
 Covered by: `tools/tests/09-prose-prompts.sh` (machine-checkable). No existing
 eval case changed.
 
+## [2026-11-25.2] - 2026-11-25
+
+Impact: wording — a correction to the entry below. The sentence that introduced
+the declaration named the capability file inline, so the registry check in
+`tests/09-prompt-contract.sh` found the path in prose after the bullet was
+deleted. The sentence now names the capability without its path, leaving the
+Applicability bullet as the only occurrence.
+
+### Changed
+
+- `prompts/03-conventions.md` section 1: the declaration sentence names the
+  execution boundary capability without its path.
+
+Covered by: `tests/09-prompt-contract.sh` check 13, which the correction restores.
+
 ## [2026-11-25.1] - 2026-11-25
 
 Impact: additive — a capability whose rule already exists now loads when a task
