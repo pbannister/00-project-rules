@@ -43,6 +43,35 @@ follows is reversed.
 Covered by: `tools/tests/09-prose-prompts.sh` (machine-checkable). No existing
 eval case changed.
 
+## [2026-11-25.1] - 2026-11-25
+
+Impact: additive — a capability whose rule already exists now loads when a task
+needs it, and a project states which capabilities it uses. No existing rule is
+reversed.
+
+### Added
+
+- `prompts/03-conventions.md` section 1: a project declares the capabilities it
+  uses in its local project rule file, in a `## Capabilities In Use` section,
+  one backticked capability file per line. A capability the project does not
+  declare is not in force.
+- `prompts/03-conventions.md` section 1: a project that runs commands in a
+  sandbox or against a live host declares `execution/06-execution-boundary.md`.
+
+### Changed
+
+- `prompts/02-workflow.md` section 1: load `execution/06-execution-boundary.md`
+  whenever a task runs commands, inspects a host, or diagnoses a failure. The
+  rule already existed in that file and nothing loaded it, so an agent could
+  diagnose a sandbox-shaped ownership remap as a host defect and propose a host
+  change — the exact failure the rule forbids.
+
+Covered by: `evals/07-sandbox-attribution.md` (behavioral; run by hand and
+recorded in the release record before a tag). The `## Capabilities In Use`
+declaration has no machine check: it is read by an agent, not by a script, so no
+test asserts it. `tools/tests/05-declaration.sh` covers the separate
+`## Project Structure` declaration and does not cover this one.
+
 ## [2026-11-08.1] - 2026-11-08
 
 Impact: additive — a new `SHOULD` rule caps multi-line prose at a readable measure,
