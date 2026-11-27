@@ -10,6 +10,19 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-11-27.2] - 2026-11-27
+
+Impact: wording — the always-loaded context budget is raised from 42 KiB to
+43 KiB. The prose registration and the prose-measure convention put the
+skeleton baseline at 43,398 bytes, 390 bytes over the old limit; 43 KiB leaves
+634 bytes of headroom. No rule changes meaning.
+
+### Changed
+
+- `prompts/02-workflow.md` section 1: `Always-loaded context budget: 44032 bytes (43 KiB)`.
+
+Covered by: the skeleton's `scripts/context-budget.sh` in `make test`.
+
 ## [2026-11-27.1] - 2026-11-27
 
 Impact: additive — the prose pipeline becomes part of the shared layer: four new

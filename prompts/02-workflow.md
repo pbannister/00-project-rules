@@ -12,7 +12,7 @@ Always load the mandatory baseline in this order before executing a task:
 - `prompts/common/01-universal-rules.md`
 - `prompts/flavors/01-semantic-sort-naming.md`
 
-Always-loaded context budget: 43008 bytes (42 KiB) — the entry point plus this baseline.
+Always-loaded context budget: 44032 bytes (43 KiB) — the entry point plus this baseline.
 
 After the baseline, load only the task-relevant files:
 
