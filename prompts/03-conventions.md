@@ -15,6 +15,7 @@ These conventions define formatting, naming, and repository structure.
     - `execution/07-session-log.md`
     - `execution/08-delegation-authority.md`
     - `execution/09-failure-attribution.md`
+- The prose pipeline prompts live in `prompts/prose/` and apply only when that pipeline runs.
 
 ## 1. Formatting
 

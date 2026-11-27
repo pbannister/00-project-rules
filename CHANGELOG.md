@@ -10,6 +10,26 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-11-27.1] - 2026-11-27
+
+Impact: additive — the prose pipeline becomes part of the shared layer: four new
+files under `prompts/prose/`, registered in the contract, the workflow, the
+conventions applicability, and the prompts index. Nothing an agent already
+follows is reversed.
+
+### Added
+
+- `prompts/prose/README.md`, `01-prose-scoring.md`, `02-prose-improvement.md`,
+  and `03-prose-supervision.md` — the operational prompts for the prose pipeline.
+- `prompts/01-contract.md` section 2 row and note; `prompts/02-workflow.md`
+  section 1 load rule; `prompts/03-conventions.md` Applicability line;
+  `prompts/README.md` index and canonical list.
+- `tools/tests/09-prose-prompts.sh` — checks the four files are in `MANIFEST` and
+  registered at every load point, and that the supervision defaults name them.
+
+Covered by: `tools/tests/09-prose-prompts.sh` (machine-checkable). No existing
+eval case changed.
+
 ## [2026-11-08.1] - 2026-11-08
 
 Impact: additive — a new `SHOULD` rule caps multi-line prose at a readable measure,

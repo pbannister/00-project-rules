@@ -32,6 +32,10 @@ prompts/how-to-write-episodes.md
 prompts/how-to-write-features.md
 prompts/how-to-write-research.md
 prompts/how-to-write-tasks.md
+prompts/prose/01-prose-scoring.md
+prompts/prose/02-prose-improvement.md
+prompts/prose/03-prose-supervision.md
+prompts/prose/README.md
 records/README.md
 scripts/rules-check.sh
 scripts/rules-conform.sh
