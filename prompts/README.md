@@ -1,5 +1,9 @@
 # README for prompts
 
+In a consuming project, shared rules unpack into `rules.out/prompts/` (non-version-controlled, pinned in `rules.lock`), while project-specific prompts live in `prompts/`.
+
+## Shared Prompts (`rules.out/prompts/`)
+
 - `01-contract.md` defines instruction precedence, authority, safety, interaction phases, and output rules.
 - `02-workflow.md` defines the execution sequence for tasks.
 - `03-conventions.md` defines formatting, naming, repository structure, and file operations.
@@ -8,18 +12,24 @@
 - `how-to-write-episodes.md` defines the format and rules for human-authored episodes.
 - `how-to-write-research.md` defines the format and rules for a research or study series and its decision records.
 - `common/01-universal-rules.md` defines scope, clarification, safety, anti-hallucination, privacy-boundary, risky-operations, and output rules.
-- `common/03-glossary.md` defines project terminology and protocol concepts; it is a reference, loaded when a term's meaning decides the work.
 - `flavors/01-semantic-sort-naming.md` defines the canonical semantic-sort naming rules.
-- `flavors/02-cpp-conventions.md` applies naming and compilation rules when project targets C++.
+- `flavors/02-cpp-conventions.md` applies naming and compilation rules when a project targets C++.
 - `capabilities/artifacts/` and `capabilities/execution/` contain the optional capability conventions, loaded only for a task that touches one.
-- `features/` contains feature-specific requirements.
-- `tasks/` contains task-specific prompt definitions.
-- `episodes/` contains episode work orders.
+- `features/02-project-pages.md` and `features/03-formal-rules-cycle.md` define shared feature specifications.
+- `episodes/01-episode-template.md` and `episodes/02-episode-plan.md` provide shared episode templates.
 - `prose/` contains the operational prompts for the prose pipeline; they load only when that pipeline runs.
+
+## Project-Specific Prompts (`prompts/`)
+
+- `10-project.md` (and `20-deviations.md` when used) defines project-local rules, structure declarations, and anchored overrides.
+- `common/03-glossary.md` defines project terminology and protocol concepts; it is a reference, loaded when a term's meaning decides the work.
+- `features/` contains project-specific feature requirements.
+- `tasks/` contains project-specific task definitions.
+- `episodes/` contains project-specific episode work orders.
 
 ## Loading Rules
 
-- Always load the authoritative project-rule files listed in `02-workflow.md`.
+- Always load the authoritative project-rule files listed in `rules.out/prompts/02-workflow.md`.
 - The numeric prefixes in the filenames mark the load order defined there.
 - Load only feature or task files explicitly referenced by the current task or by a directly referenced dependency.
 - Load the capability conventions, the glossary, and tool rules only when the task needs them.

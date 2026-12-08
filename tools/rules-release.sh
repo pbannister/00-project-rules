@@ -164,6 +164,8 @@ if [ "$dry_run" -eq 1 ]; then
 fi
 
 git tag -a "v$version" -m "v$version: $(sed -n 's/^## \[[^]]*\] - //p' CHANGELOG.md | head -n 1)"
-echo "rules-release: tagged v$version"
-echo "rules-release: next: sh $RULES_ROOT/tools/rules-vendor.sh <project>   # one project, in a task"
+sh "$RULES_ROOT/tools/rules-bundle.sh" --version "$version" --from-tag
+echo "rules-release: tagged and bundled v$version"
+echo "rules-release: next: make publish   # push branch + tag and publish bundle to GitHub Releases"
+echo "rules-release: next: sh $RULES_ROOT/tools/rules-pin.sh <project>   # one project, in a task"
 exit 0

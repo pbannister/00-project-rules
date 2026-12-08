@@ -2,7 +2,7 @@
 
 This document defines how a human must write tasks for the LLM.
 
-Apply naming rules from `prompts/flavors/01-semantic-sort-naming.md`.
+Apply naming rules from `rules.out/prompts/flavors/01-semantic-sort-naming.md`.
 
 ## 1. Task Structure
 
@@ -45,11 +45,11 @@ The phrase `Execute the next TODO task` selects the first unchecked `TODO.md` it
 * TASK-DESCRIPTION defines the requested work.
 * TASK-OUTPUT defines the response representation.
 * TASK-CONTEXT provides information: a `<constraint>` block is an instruction, a `<task_context>` block is data, and unlabeled content is background.
-* TASK-FILES declares the exact operations and paths in scope as a table; the operation is authorized by `TASK-DESCRIPTION` or by the workflow (see `prompts/01-contract.md` section 3).
+* TASK-FILES declares the exact operations and paths in scope as a table; the operation is authorized by `TASK-DESCRIPTION` or by the workflow (see `rules.out/prompts/01-contract.md` section 3).
 * TASK-VERIFY declares the verification to run and its expected result.
 * TASK-FEATURES lists the feature files whose requirements the task applies.
 * TASK-ACCEPTANCE lists the requirement identifiers, from the feature files in `TASK-FEATURES`, that the task satisfies.
-* File scope comes only from `TASK-DESCRIPTION` and `TASK-FILES`; a referenced feature adds requirements, not scope (see `prompts/how-to-write-features.md` section 5).
+* File scope comes only from `TASK-DESCRIPTION` and `TASK-FILES`; a referenced feature adds requirements, not scope (see `rules.out/prompts/how-to-write-features.md` section 5).
 
 ## 3. Writing the TASK-DESCRIPTION Section
 
@@ -144,7 +144,7 @@ Use TASK-VERIFY to declare how the work is checked, so verification is not burie
 * State the command or test to run, prefixed `Run:`.
 * State the expected result, prefixed `Expected:`.
 * The `Expected:` line describes an observable result — an exit status, an output, or a count — not a judgment such as "looks correct", "works", or "no problems".
-* The workflow determines the applicable verification (`prompts/02-workflow.md` section 6); TASK-VERIFY declares it for this task.
+* The workflow determines the applicable verification (`rules.out/prompts/02-workflow.md` section 6); TASK-VERIFY declares it for this task.
 
 Example:
 ```markdown
@@ -198,7 +198,7 @@ Example:
 
 ## 8. Human Override
 
-- The override rules are in `prompts/01-contract.md` section 10.
+- The override rules are in `rules.out/prompts/01-contract.md` section 10.
 
 ### A task that changes no repository file
 
@@ -224,6 +224,6 @@ with the matching lines in `TASK-DESCRIPTION`:
 
 The token names the host and, when it matters, the resource on it. A `host`
 operation authorizes no repository edit, so a task using it commits nothing
-(`prompts/02-workflow.md` §7.1). Do not use it to smuggle in a file operation:
+(`rules.out/prompts/02-workflow.md` §7.1). Do not use it to smuggle in a file operation:
 a row and an operation line must still agree, and a file the task edits needs its
 own `create`, `modify`, `delete`, or `rename` row.

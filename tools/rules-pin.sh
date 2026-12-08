@@ -1,0 +1,231 @@
+#!/bin/sh
+#
+# rules-pin.sh: pin a project to a versioned shared-rules bundle, populate its
+# non-version-controlled rules.out/ directory, and optionally convert an
+# existing project from the retired in-tree vendoring scheme.
+#
+# Usage:
+#   rules-pin.sh PROJECT_DIR [--version V] [--bundle FILE] [--dry-run] [--convert] [--force]
+#
+#   --version V   pin version V instead of this repository's VERSION
+#   --bundle FILE use an existing project-rules-v<V>.tar.gz instead of building
+#   --dry-run     report what would change and write nothing
+#   --convert     migrate a project from legacy in-tree vendored files to rules.out/
+#   --force       under --convert, remove a legacy vendored file even if locally edited;
+#                 otherwise re-import rules.out/ unconditionally
+set -eu
+LC_ALL=C
+export LC_ALL
+
+DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+RULES_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
+
+usage() {
+    echo 'usage: rules-pin.sh PROJECT_DIR [--version V] [--bundle FILE] [--dry-run] [--convert] [--force]' >&2
+    exit 2
+}
+
+die() {
+    echo "rules-pin: $1" >&2
+    exit 1
+}
+
+project_arg=''
+version_arg=''
+bundle_arg=''
+dry_run=0
+convert=0
+force=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --version)
+            [ $# -ge 2 ] || usage
+            version_arg=$2
+            shift
+            ;;
+        --bundle)
+            [ $# -ge 2 ] || usage
+            bundle_arg=$2
+            shift
+            ;;
+        --dry-run) dry_run=1 ;;
+        --convert) convert=1 ;;
+        --force) force=1 ;;
+        -h|--help) usage ;;
+        -*) usage ;;
+        *)
+            [ -z "$project_arg" ] || usage
+            project_arg=$1
+            ;;
+    esac
+    shift
+done
+
+[ -n "$project_arg" ] || usage
+[ -d "$project_arg" ] || die "project directory not found: $project_arg"
+PROJECT_ROOT=$(CDPATH= cd -- "$project_arg" && pwd)
+
+if command -v sha256sum >/dev/null 2>&1; then
+    hash_file() { sha256sum -- "$1" | cut -d' ' -f1; }
+elif command -v shasum >/dev/null 2>&1; then
+    hash_file() { shasum -a 256 -- "$1" | cut -d' ' -f1; }
+else
+    die 'no sha256sum or shasum on PATH'
+fi
+
+[ -f "$RULES_ROOT/VERSION" ] || die "no VERSION in $RULES_ROOT"
+version=${version_arg:-$(tr -d '[:space:]' < "$RULES_ROOT/VERSION")}
+[ -n "$version" ] || die 'empty VERSION'
+
+if command -v git >/dev/null 2>&1 && [ -d "$RULES_ROOT/.git" ]; then
+    if ! git -C "$RULES_ROOT" rev-parse -q --verify "refs/tags/v$version" >/dev/null 2>&1; then
+        echo "rules-pin: warning: v$version is not a tag in $RULES_ROOT; a project should pin a released version" >&2
+    fi
+fi
+
+DIRECTORY_TEMP=$(mktemp -d)
+trap 'rm -rf "$DIRECTORY_TEMP"' EXIT HUP INT TERM
+
+NAME_ASSET="project-rules-v$version.tar.gz"
+if [ -n "$bundle_arg" ]; then
+    [ -f "$bundle_arg" ] || die "bundle file not found: $bundle_arg"
+    FILE_BUNDLE=$(CDPATH= cd -- "$(dirname -- "$bundle_arg")" && pwd)/$(basename -- "$bundle_arg")
+else
+    DIRECTORY_BUILD="$DIRECTORY_TEMP/bundle"
+    sh "$RULES_ROOT/tools/rules-bundle.sh" --version "$version" --output-dir "$DIRECTORY_BUILD" >/dev/null
+    FILE_BUNDLE="$DIRECTORY_BUILD/$NAME_ASSET"
+fi
+
+mkdir -p "$DIRECTORY_TEMP/inspect"
+tar -xzf "$FILE_BUNDLE" -C "$DIRECTORY_TEMP/inspect"
+[ -f "$DIRECTORY_TEMP/inspect/MANIFEST.sha256" ] || die 'bundle has no MANIFEST.sha256'
+
+sha256_bundle=$(hash_file "$FILE_BUNDLE")
+sha256_manifest=$(hash_file "$DIRECTORY_TEMP/inspect/MANIFEST.sha256")
+
+repository_slug=$(git -C "$RULES_ROOT" remote get-url origin 2>/dev/null \
+    | sed -e 's#.*github\.com[:/]##' -e 's#\.git$##' || true)
+[ -n "$repository_slug" ] || repository_slug='pbannister/00-project-rules'
+
+FILE_LOCK="$PROJECT_ROOT/rules.lock"
+is_legacy_lock=0
+old_version='none'
+if [ -f "$FILE_LOCK" ]; then
+    old_version=$(sed -n 's/^version = //p' "$FILE_LOCK" | head -n 1 | tr -d '[:space:]')
+    old_sha256=$(sed -n 's/^sha256 = //p' "$FILE_LOCK" | head -n 1 | tr -d '[:space:]')
+    if [ -z "$old_sha256" ] && awk 'length($1) == 64 && $2 != "" {found=1} END {exit !found}' "$FILE_LOCK"; then
+        is_legacy_lock=1
+    fi
+fi
+
+if [ "$is_legacy_lock" -eq 1 ] && [ "$convert" -eq 0 ]; then
+    die "legacy in-tree vendored rules.lock detected in $PROJECT_ROOT; pass --convert (with --dry-run first) to migrate to rules.out/"
+fi
+
+# Verify legacy vendored files before deleting any of them during --convert.
+: > "$DIRECTORY_TEMP/legacy"
+count_legacy=0
+if [ "$is_legacy_lock" -eq 1 ]; then
+    awk 'length($1) == 64 && $2 != "" {print $1, $2}' "$FILE_LOCK" > "$DIRECTORY_TEMP/legacy"
+    while read -r expected_old rel_old; do
+        [ -n "$rel_old" ] || continue
+        [ -f "$PROJECT_ROOT/$rel_old" ] || continue
+        count_legacy=$((count_legacy + 1))
+        actual_old=$(hash_file "$PROJECT_ROOT/$rel_old")
+        if [ "$actual_old" != "$expected_old" ] && [ "$force" -eq 0 ]; then
+            die "refusing to remove locally modified legacy vendored file: $rel_old (inspect diff, then pass --force)"
+        fi
+    done < "$DIRECTORY_TEMP/legacy"
+fi
+
+if [ "$dry_run" -eq 1 ]; then
+    if [ "$is_legacy_lock" -eq 1 ]; then
+        echo "rules-pin: dry run: would convert $PROJECT_ROOT from legacy v$old_version ($count_legacy vendored files removed) to bundle v$version"
+    else
+        echo "rules-pin: dry run: would pin $PROJECT_ROOT from $old_version to v$version ($sha256_bundle)"
+    fi
+    exit 0
+fi
+
+# Remove legacy in-tree vendored files when converting.
+if [ "$is_legacy_lock" -eq 1 ]; then
+    in_git=0
+    if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+        in_git=1
+    fi
+    while read -r _expected_old rel_old; do
+        [ -n "$rel_old" ] || continue
+        [ -f "$PROJECT_ROOT/$rel_old" ] || continue
+        if [ "$in_git" -eq 1 ] && git -C "$PROJECT_ROOT" ls-files --error-unmatch -- "$rel_old" >/dev/null 2>&1; then
+            git -C "$PROJECT_ROOT" rm -qf -- "$rel_old"
+        else
+            rm -f "$PROJECT_ROOT/$rel_old"
+        fi
+        echo "rules-pin: remove legacy $rel_old"
+    done < "$DIRECTORY_TEMP/legacy"
+
+    # Prune empty subdirectories left behind under prompts/, while preserving
+    # required top-level directories with .gitkeep placeholders.
+    if [ -d "$PROJECT_ROOT/prompts" ]; then
+        find "$PROJECT_ROOT/prompts" -depth -mindepth 1 -type d -exec rmdir {} \; 2>/dev/null || true
+    fi
+    for keep_dir in evals records; do
+        mkdir -p "$PROJECT_ROOT/$keep_dir"
+        if [ -z "$(ls -A "$PROJECT_ROOT/$keep_dir" 2>/dev/null)" ]; then
+            : > "$PROJECT_ROOT/$keep_dir/.gitkeep"
+        fi
+    done
+
+    # Install the thin project test_helpers.sh delegate when tests/ exists.
+    if [ -d "$PROJECT_ROOT/tests" ]; then
+        mkdir -p "$PROJECT_ROOT/tests/lib"
+        cat > "$PROJECT_ROOT/tests/lib/test_helpers.sh" <<'SHIM'
+#!/bin/sh
+#
+# test_helpers.sh: delegate to the imported shared test helpers in rules.out/,
+# importing the pinned bundle first when running a single test in a fresh tree.
+_directory_project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ ! -f "$_directory_project_root/rules.out/tests/lib/test_helpers.sh" ] \
+        && [ -f "$_directory_project_root/scripts/rules-import.sh" ]; then
+    sh "$_directory_project_root/scripts/rules-import.sh" "$_directory_project_root" --quiet
+fi
+. "$_directory_project_root/rules.out/tests/lib/test_helpers.sh"
+unset _directory_project_root
+SHIM
+    fi
+fi
+
+# Ensure rules.out/.gitkeep and .gitignore entries exist when the project tracks .gitignore.
+mkdir -p "$PROJECT_ROOT/rules.out"
+[ -f "$PROJECT_ROOT/rules.out/.gitkeep" ] || : > "$PROJECT_ROOT/rules.out/.gitkeep"
+
+if [ -f "$PROJECT_ROOT/.gitignore" ]; then
+    if ! grep -qxF 'rules.out/*' "$PROJECT_ROOT/.gitignore"; then
+        printf '\nrules.out/*\n!rules.out/.gitkeep\n' >> "$PROJECT_ROOT/.gitignore"
+    fi
+fi
+
+# Install scripts/rules-import.sh when absent or converting.
+mkdir -p "$PROJECT_ROOT/scripts"
+if [ ! -f "$PROJECT_ROOT/scripts/rules-import.sh" ] || [ "$convert" -eq 1 ]; then
+    cp "$RULES_ROOT/tools/rules-import.sh" "$PROJECT_ROOT/scripts/rules-import.sh"
+    chmod 755 "$PROJECT_ROOT/scripts/rules-import.sh"
+fi
+
+{
+    echo '# rules.lock -- generated by 00-project-rules/tools/rules-pin.sh'
+    echo '# Do not edit by hand. Imported shared rules unpack into rules.out/ (gitignored).'
+    echo '# Upgrade or convert through a task that records the change under records/.'
+    echo "version = $version"
+    echo "repository = $repository_slug"
+    echo "asset = $NAME_ASSET"
+    echo "sha256 = $sha256_bundle"
+    echo "manifest_sha256 = $sha256_manifest"
+} > "$DIRECTORY_TEMP/rules.lock"
+mv "$DIRECTORY_TEMP/rules.lock" "$FILE_LOCK"
+
+RULES_BUNDLE="$FILE_BUNDLE" sh "$PROJECT_ROOT/scripts/rules-import.sh" "$PROJECT_ROOT" --force >/dev/null
+
+echo "rules-pin: pinned v$version in $PROJECT_ROOT ($sha256_bundle)"
+echo "rules-pin: next: sh $PROJECT_ROOT/rules.out/scripts/rules-check.sh $PROJECT_ROOT"
+exit 0

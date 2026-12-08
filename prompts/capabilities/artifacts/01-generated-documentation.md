@@ -1,6 +1,6 @@
 # Generated Documentation
 
-Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `prompts/03-conventions.md`).
+Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `rules.out/prompts/03-conventions.md`).
 
 A project whose documents reflect live or derived state should keep a single source of truth and generate the documents from it:
 

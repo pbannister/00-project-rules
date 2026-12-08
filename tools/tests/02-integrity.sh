@@ -1,15 +1,15 @@
 #!/bin/sh
 #
-# Integrity: a project that no longer matches its pin is refused.
+# Integrity: a project whose rules.out/ or rules.lock drifts is refused.
 #
-# The three ways a project drifts, and the refusal each one earns: an edited
-# vendored file, a deleted vendored file, and a project that never pinned
-# anything. The vendor tool must also refuse to overwrite the edit, because a
-# silent overwrite would erase the evidence instead of reporting it.
+# Covers: an edited file in rules.out/, a deleted file in rules.out/, a file in
+# rules.out/ tracked in git, a missing rules.lock, a legacy un-converted
+# rules.lock, and clean restoration via rules-import.sh --force.
 set -eu
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 RULES_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/../.." && pwd)
+version=$(tr -d '[:space:]' < "$RULES_ROOT/VERSION")
 
 fail() {
     echo "02-integrity: $1" >&2
@@ -17,52 +17,71 @@ fail() {
 }
 
 expect_failure() {
-    # expect_failure <label> <expected message> <command...>
     label=$1
     expected=$2
     shift 2
     if output=$("$@" 2>&1); then
-        fail "$label: expected a failure, got success: $output"
+        fail "$label: expected failure, got success: $output"
     fi
     printf '%s\n' "$output" | grep -qF "$expected" \
         || fail "$label: refusal did not say '$expected': $output"
 }
 
+DIRECTORY_TEST=$(mktemp -d)
+trap 'rm -rf "$DIRECTORY_TEST"' EXIT HUP INT TERM
+
+DIRECTORY_BUNDLE="$DIRECTORY_TEST/bundle"
+sh "$RULES_ROOT/tools/rules-bundle.sh" --output-dir "$DIRECTORY_BUNDLE" >/dev/null
+FILE_BUNDLE="$DIRECTORY_BUNDLE/project-rules-v$version.tar.gz"
+
 new_project() {
-    directory=$(mktemp -d)
-    sh "$RULES_ROOT/tools/rules-vendor.sh" "$directory" >/dev/null 2>&1 \
-        || fail 'vendor failed while building the fixture'
+    directory="$DIRECTORY_TEST/$1"
+    mkdir -p "$directory"
+    printf 'rules.out/*\n!rules.out/.gitkeep\n' > "$directory/.gitignore"
+    sh "$RULES_ROOT/tools/rules-pin.sh" "$directory" --bundle "$FILE_BUNDLE" >/dev/null 2>&1 \
+        || fail 'rules-pin failed while building fixture'
     printf '%s\n' "$directory"
 }
 
-DIRECTORY_A=$(new_project)
-DIRECTORY_B=$(new_project)
-DIRECTORY_C=$(mktemp -d)
-trap 'rm -rf "$DIRECTORY_A" "$DIRECTORY_B" "$DIRECTORY_C"' EXIT HUP INT TERM
+DIRECTORY_A=$(new_project a)
+DIRECTORY_B=$(new_project b)
+DIRECTORY_C="$DIRECTORY_TEST/c"
+DIRECTORY_D="$DIRECTORY_TEST/d"
+mkdir -p "$DIRECTORY_C" "$DIRECTORY_D"
 
-# 1. An edited vendored file is drift, and the check names the file.
-printf '\nlocal note\n' >> "$DIRECTORY_A/prompts/03-conventions.md"
-expect_failure 'edited vendored file' 'modified: prompts/03-conventions.md' \
-    sh "$DIRECTORY_A/scripts/rules-check.sh" "$DIRECTORY_A"
+# 1. An edited file in rules.out/ is drift, and rules-check names the file.
+printf '\nlocal note\n' >> "$DIRECTORY_A/rules.out/prompts/03-conventions.md"
+expect_failure 'edited imported file' 'modified: rules.out/prompts/03-conventions.md' \
+    sh "$DIRECTORY_A/rules.out/scripts/rules-check.sh" "$DIRECTORY_A"
 
-# 2. A deleted vendored file is reported as missing, not as a crash.
-rm "$DIRECTORY_B/prompts/common/01-universal-rules.md"
-expect_failure 'deleted vendored file' 'missing: prompts/common/01-universal-rules.md' \
-    sh "$DIRECTORY_B/scripts/rules-check.sh" "$DIRECTORY_B"
+# 2. A deleted file in rules.out/ is reported as missing.
+rm "$DIRECTORY_B/rules.out/prompts/common/01-universal-rules.md"
+expect_failure 'deleted imported file' 'missing: rules.out/prompts/common/01-universal-rules.md' \
+    sh "$DIRECTORY_B/rules.out/scripts/rules-check.sh" "$DIRECTORY_B"
 
 # 3. A project with no lock is refused outright.
 expect_failure 'missing lock' 'no rules.lock' \
     sh "$RULES_ROOT/scripts/rules-check.sh" "$DIRECTORY_C"
 
-# 4. Vendoring over an edit is refused unless forced.
-expect_failure 'vendor over a local edit' 'refusing to overwrite a local edit' \
-    sh "$RULES_ROOT/tools/rules-vendor.sh" "$DIRECTORY_A"
+# 4. A legacy un-converted lock is refused with a conversion hint.
+printf 'version = 2026-10-22.1\n%064d  prompts/01-contract.md\n' 0 > "$DIRECTORY_D/rules.lock"
+expect_failure 'legacy lock' 'rules-pin.sh --convert' \
+    sh "$RULES_ROOT/scripts/rules-check.sh" "$DIRECTORY_D"
 
-# 5. Forcing restores the pinned text, and the check passes again.
-sh "$RULES_ROOT/tools/rules-vendor.sh" "$DIRECTORY_A" --force >/dev/null 2>&1 \
-    || fail 'vendor --force failed'
-sh "$DIRECTORY_A/scripts/rules-check.sh" "$DIRECTORY_A" >/dev/null \
-    || fail 'the project did not return to conformance after --force'
+# 5. Force-Restore via rules-import --force restores conformance.
+RULES_BUNDLE="$FILE_BUNDLE" sh "$DIRECTORY_A/scripts/rules-import.sh" "$DIRECTORY_A" --force >/dev/null \
+    || fail 'rules-import --force failed'
+sh "$DIRECTORY_A/rules.out/scripts/rules-check.sh" "$DIRECTORY_A" >/dev/null \
+    || fail 'project did not return to conformance after rules-import --force'
+
+# 6. Tracking a file inside rules.out/ (other than .gitkeep) is refused.
+if command -v git >/dev/null 2>&1; then
+    git -C "$DIRECTORY_A" init -q
+    git -C "$DIRECTORY_A" add .gitignore rules.lock rules.out/.gitkeep
+    git -C "$DIRECTORY_A" add -f rules.out/VERSION
+    expect_failure 'tracked file in rules.out' 'version-controlled: rules.out/VERSION' \
+        sh "$DIRECTORY_A/rules.out/scripts/rules-check.sh" "$DIRECTORY_A"
+fi
 
 echo '02-integrity: ok'
 exit 0

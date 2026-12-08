@@ -1,27 +1,28 @@
 #!/bin/sh
 #
-# rules-check.sh: verify that this project still matches the shared-rules
-# version it pins, and that no local file restates shared rule text.
+# rules-check.sh: verify that this project's imported shared-rules bundle in
+# rules.out/ matches rules.lock, is not version-controlled, and that no local
+# rule file restates shared rule text or carries a stale deviation anchor.
 #
 # Read-only. Never reads standard input. Exits 0 when the project is
 # conformant, 1 when it is not, 2 on a usage error.
 #
 # Usage: rules-check.sh [PROJECT_DIR]
-#
-# The lock is rules.lock at the project root, written by
-# 00-project-rules/tools/rules-vendor.sh. A locked file is byte-identical to
-# the tagged version it came from. Editing one is drift, not customization:
-# customize by extending (a local file that sorts after the shared one) or by
-# recording a deviation in prompts/20-deviations.md.
-#
-# Comment style: one idea per paragraph. The check has four parts.
 set -eu
 LC_ALL=C
 export LC_ALL
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-PROJECT_ROOT=$(CDPATH= cd -- "${1:-"$DIRECTORY_SCRIPT/.."}" && pwd)
+if [ $# -ge 1 ]; then
+    PROJECT_ROOT=$(CDPATH= cd -- "$1" && pwd)
+elif [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'rules.out' ]; then
+    PROJECT_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/../.." && pwd)
+else
+    PROJECT_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
+fi
+
 FILE_LOCK="$PROJECT_ROOT/rules.lock"
+DIRECTORY_RULES="$PROJECT_ROOT/rules.out"
 
 fail() {
     echo "rules-check: $1" >&2
@@ -47,68 +48,96 @@ else
     fail 'no sha256sum or shasum on PATH'
 fi
 
-version=$(sed -n 's/^version = //p' "$FILE_LOCK" | head -n 1)
+version=$(sed -n 's/^version = //p' "$FILE_LOCK" | head -n 1 | tr -d '[:space:]')
 [ -n "$version" ] || fail 'rules.lock declares no version line'
+
+sha256_bundle=$(sed -n 's/^sha256 = //p' "$FILE_LOCK" | head -n 1 | tr -d '[:space:]')
+sha256_manifest=$(sed -n 's/^manifest_sha256 = //p' "$FILE_LOCK" | head -n 1 | tr -d '[:space:]')
+
+if [ -z "$sha256_bundle" ] || [ -z "$sha256_manifest" ]; then
+    fail 'rules.lock uses the retired in-tree vendoring format or lacks bundle digests; convert with 00-project-rules/tools/rules-pin.sh --convert'
+fi
+printf '%s\n' "$sha256_bundle" | grep -Eq '^[0-9a-f]{64}$' \
+    || fail "rules.lock sha256 is not a 64-hex digest: $sha256_bundle"
+printf '%s\n' "$sha256_manifest" | grep -Eq '^[0-9a-f]{64}$' \
+    || fail "rules.lock manifest_sha256 is not a 64-hex digest: $sha256_manifest"
+
+if [ ! -d "$DIRECTORY_RULES" ] || [ ! -f "$DIRECTORY_RULES/MANIFEST.sha256" ]; then
+    fail "rules.out/ is not populated in $PROJECT_ROOT (run sh scripts/rules-import.sh)"
+fi
+
+if [ ! -f "$DIRECTORY_RULES/VERSION" ] || [ "$(tr -d '[:space:]' < "$DIRECTORY_RULES/VERSION")" != "$version" ]; then
+    actual_version='missing'
+    [ -f "$DIRECTORY_RULES/VERSION" ] && actual_version=$(tr -d '[:space:]' < "$DIRECTORY_RULES/VERSION")
+    fail "rules.out/VERSION ($actual_version) does not match rules.lock ($version); run sh scripts/rules-import.sh"
+fi
+
+if [ ! -f "$DIRECTORY_RULES/.bundle-sha256" ] || [ "$(tr -d '[:space:]' < "$DIRECTORY_RULES/.bundle-sha256")" != "$sha256_bundle" ]; then
+    fail 'rules.out/.bundle-sha256 does not match rules.lock sha256; run sh scripts/rules-import.sh --force'
+fi
+
+actual_manifest_hash=$(hash_file "$DIRECTORY_RULES/MANIFEST.sha256")
+if [ "$actual_manifest_hash" != "$sha256_manifest" ]; then
+    fail 'modified: rules.out/MANIFEST.sha256 does not match rules.lock manifest_sha256'
+fi
 
 DIRECTORY_TEMP=$(mktemp -d)
 trap 'rm -rf "$DIRECTORY_TEMP"' EXIT HUP INT TERM
 
-# A lock entry is "<64 hex>  <path>"; every other line is metadata or a comment.
-awk 'length($1) == 64 && $2 != "" {print $1, $2}' "$FILE_LOCK" > "$DIRECTORY_TEMP/entries"
+awk 'length($1) == 64 && $2 != "" {print $1, $2}' "$DIRECTORY_RULES/MANIFEST.sha256" > "$DIRECTORY_TEMP/entries"
 count_locked=$(wc -l < "$DIRECTORY_TEMP/entries" | tr -d ' ')
-[ "$count_locked" -gt 0 ] || fail 'rules.lock lists no files'
+[ "$count_locked" -gt 0 ] || fail 'rules.out/MANIFEST.sha256 lists no files'
 awk '{print $2}' "$DIRECTORY_TEMP/entries" | sort > "$DIRECTORY_TEMP/locked"
 
-# --- 1. every locked file is present and unmodified -----------------------
+# --- 1. every bundled file is present, unmodified, and untracked ----------
 
 count_missing=0
 count_drift=0
 while read -r expected rel; do
     case "$rel" in
-        /*|*..*|'') fail "rules.lock contains an unsafe path: $rel" ;;
+        /*|*..*|'') fail "MANIFEST.sha256 contains an unsafe path: $rel" ;;
     esac
-    if [ ! -f "$PROJECT_ROOT/$rel" ]; then
-        note "missing: $rel"
+    if [ ! -f "$DIRECTORY_RULES/$rel" ]; then
+        note "missing: rules.out/$rel"
         count_missing=$((count_missing + 1))
         continue
     fi
-    actual=$(hash_file "$PROJECT_ROOT/$rel")
+    actual=$(hash_file "$DIRECTORY_RULES/$rel")
     if [ "$actual" != "$expected" ]; then
-        note "modified: $rel (a vendored rule is not editable; upgrade it through a task)"
+        note "modified: rules.out/$rel (an imported rule is not editable; upgrade the bundle pin through a task)"
         count_drift=$((count_drift + 1))
     fi
 done < "$DIRECTORY_TEMP/entries"
 
+if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    tracked_rules=$(git -C "$PROJECT_ROOT" ls-files -- rules.out | grep -vxF 'rules.out/.gitkeep' || true)
+    if [ -n "$tracked_rules" ]; then
+        for rel_tracked in $tracked_rules; do
+            note "version-controlled: $rel_tracked (rules.out/ must remain ignored except rules.out/.gitkeep)"
+            count_drift=$((count_drift + 1))
+        done
+    fi
+fi
+
 # --- 2. no local rule file restates shared rule text ---------------------
-#
-# A local file may extend a shared rule, but the shared sentence stays in the
-# shared file, so a version bump updates it in one place. Long lines are the
-# signal: a line of 40 characters or more that appears in a shared rule file
-# and again in a local one was copied, not written.
-#
-# Only rule-bearing local files are scanned. A task, an episode, and an eval
-# case quote shared text on purpose -- a task that says "run `make test`" is
-# restating nothing that belongs to a rule file -- so they are exempt.
 
 : > "$DIRECTORY_TEMP/shared"
 while read -r rel; do
     case "$rel" in
         prompts/*|evals/*)
-            [ -f "$PROJECT_ROOT/$rel" ] || continue
-            awk 'length($0) >= 40' "$PROJECT_ROOT/$rel" >> "$DIRECTORY_TEMP/shared"
+            [ -f "$DIRECTORY_RULES/$rel" ] || continue
+            awk 'length($0) >= 40' "$DIRECTORY_RULES/$rel" >> "$DIRECTORY_TEMP/shared"
             ;;
     esac
 done < "$DIRECTORY_TEMP/locked"
 sort -u -o "$DIRECTORY_TEMP/shared" "$DIRECTORY_TEMP/shared"
 
-find "$PROJECT_ROOT/prompts" "$PROJECT_ROOT/evals" -type f 2>/dev/null \
-    | sed "s#^$PROJECT_ROOT/##" | sort > "$DIRECTORY_TEMP/present" || true
-comm -23 "$DIRECTORY_TEMP/present" "$DIRECTORY_TEMP/locked" > "$DIRECTORY_TEMP/local"
+find "$PROJECT_ROOT/prompts" -type f 2>/dev/null \
+    | sed "s#^$PROJECT_ROOT/##" | sort > "$DIRECTORY_TEMP/local" || true
 
 awk '
     /^prompts\/tasks\// { next }
     /^prompts\/episodes\// { next }
-    /^evals\// { next }
     /\.md$/ { print }
 ' "$DIRECTORY_TEMP/local" > "$DIRECTORY_TEMP/local.rules"
 
@@ -130,15 +159,10 @@ fi
 
 # --- 3. every deviation still points at text that exists ------------------
 #
-# A deviation is a local override of one shared rule. Its quote is an anchor:
-# the exact shared line it overrode. When a later version rewrites that line
-# the anchor disappears and the deviation is stale, so the check fails and
-# someone re-reviews the decision instead of inheriting it silently.
-#
 # Format (prompts/20-deviations.md):
 #
 #     ## DEVIATION: <short name>
-#     - anchor: prompts/03-conventions.md
+#     - anchor: rules.out/prompts/03-conventions.md
 #     - quote: <one complete line, verbatim from the anchor>
 #     - reason: <why this project differs>
 #     - review: <YYYY-MM-DD>
@@ -164,14 +188,26 @@ if [ -f "$FILE_DEVIATIONS" ]; then
         [ -n "$anchor" ] || continue
         count_deviation=$((count_deviation + 1))
         case "$anchor" in
-            /*|*..*) note "deviation anchors an unsafe path: $anchor"; count_anchor_fail=$((count_anchor_fail + 1)); continue ;;
+            /*|*..*)
+                note "deviation anchors an unsafe path: $anchor"
+                count_anchor_fail=$((count_anchor_fail + 1))
+                continue
+                ;;
+            rules.out/*)
+                rel_anchor=${anchor#rules.out/}
+                ;;
+            *)
+                note "deviation anchors $anchor, which is not a pinned shared file"
+                count_anchor_fail=$((count_anchor_fail + 1))
+                continue
+                ;;
         esac
-        if ! grep -qxF -- "$anchor" "$DIRECTORY_TEMP/locked"; then
+        if ! grep -qxF -- "$rel_anchor" "$DIRECTORY_TEMP/locked"; then
             note "deviation anchors $anchor, which is not a pinned shared file"
             count_anchor_fail=$((count_anchor_fail + 1))
             continue
         fi
-        if ! grep -qxF -- "$quote" "$PROJECT_ROOT/$anchor"; then
+        if ! grep -qxF -- "$quote" "$DIRECTORY_RULES/$rel_anchor"; then
             note "deviation anchor is stale: $anchor no longer contains the quoted line (re-review prompts/20-deviations.md)"
             count_anchor_fail=$((count_anchor_fail + 1))
         fi

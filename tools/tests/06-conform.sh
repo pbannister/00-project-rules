@@ -1,11 +1,6 @@
 #!/bin/sh
 #
 # The conformance reporter.
-#
-# The validator states one finding per line, in file order. This tool's job is to
-# turn that into the shape of the work: which actions, touching which files. It
-# reports and never repairs, so the test asserts that a clean project is quiet, a
-# broken one is grouped by action, and no file is modified.
 set -eu
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -15,6 +10,10 @@ SCRIPT_CONFORM="$RULES_ROOT/scripts/rules-conform.sh"
 
 if [ ! -d "$SKELETON" ]; then
     echo "SKIP: skeleton not available at $SKELETON"
+    exit 0
+fi
+if ! grep -q '^sha256 = ' "$SKELETON/rules.lock" 2>/dev/null; then
+    echo "SKIP: skeleton not yet converted to bundle model"
     exit 0
 fi
 
@@ -30,6 +29,9 @@ mkdir -p "$DIRECTORY_ROOT"
 cp -R "$SKELETON/." "$DIRECTORY_ROOT/"
 rm -rf "$DIRECTORY_ROOT/.git"
 
+sh "$RULES_ROOT/tools/rules-pin.sh" "$DIRECTORY_ROOT" >/dev/null 2>&1 \
+    || fail 'could not pin bundle into fixture'
+
 # 1. A conformant project is quiet, and says so.
 output=$(sh "$SCRIPT_CONFORM" "$DIRECTORY_ROOT") \
     || fail "a clean project did not exit 0: $output"
@@ -38,8 +40,7 @@ printf '%s\n' "$output" | grep -q 'ok (nothing to conform' \
 printf '%s\n' "$output" | grep -q 'pinned 2026-' \
     || fail "the pinned version was not reported: $output"
 
-# 2. Three different failures, in three different places, collapse to three
-#    actions -- and each action names the file it touches.
+# 2. Three different failures collapse to three actions.
 printf 'x\n' > "$DIRECTORY_ROOT/NOTES.md"
 python3 - "$DIRECTORY_ROOT" <<'PY'
 import re
@@ -69,20 +70,20 @@ printf '%s\n' "$output" | grep -qF 'prompts/tasks/01-site-build-implement.md' \
 printf '%s\n' "$output" | grep -qF 'NOTES.md' \
     || fail "the stray root file was not named: $output"
 
-# 3. The default is a summary; --verbose is the evidence, per finding.
+# 3. Verbose mode enumerates individual findings.
 output=$(sh "$SCRIPT_CONFORM" "$DIRECTORY_ROOT" --verbose 2>&1 || true)
 printf '%s\n' "$output" | grep -qF 'Every finding, by action' \
     || fail "verbose mode did not enumerate the findings: $output"
 printf '%s\n' "$output" | grep -qF 'requirement without an identifier' \
     || fail "verbose mode lost the individual findings: $output"
 
-# 4. It reports; it does not repair. The files are exactly as this test left them.
+# 4. Read-only invariant.
 printf '%s\n' 'x' > "$DIRECTORY_TEST/expected-notes"
 if ! cmp -s "$DIRECTORY_TEST/expected-notes" "$DIRECTORY_ROOT/NOTES.md"; then
     fail 'the reporter modified a file it was only reading'
 fi
 
-# 5. A project with no validator is an environment error, not a conformance one.
+# 5. A project with no validator is an environment error (exit 2).
 mkdir -p "$DIRECTORY_TEST/bare"
 status=0
 sh "$SCRIPT_CONFORM" "$DIRECTORY_TEST/bare" >/dev/null 2>&1 || status=$?

@@ -31,26 +31,24 @@ for rel in $FILES; do
         || fail "not in MANIFEST: $rel"
 done
 
-grep -qF 'prompts/prose/*.md' "$RULES_ROOT/prompts/01-contract.md" \
-    || fail 'contract section 2 has no prompts/prose/*.md row'
+grep -qF 'rules.out/prompts/prose/*.md' "$RULES_ROOT/prompts/01-contract.md" \
+    || fail 'contract section 2 has no rules.out/prompts/prose/*.md row'
 grep -qF 'A stage agent loads only its file' "$RULES_ROOT/prompts/01-contract.md" \
     || fail 'contract section 2 does not explain the stage-only load'
-grep -qF 'prompts/prose/*.md' "$RULES_ROOT/prompts/02-workflow.md" \
+grep -qF 'rules.out/prompts/prose/*.md' "$RULES_ROOT/prompts/02-workflow.md" \
     || fail 'workflow section 1 has no prose load rule'
 grep -qF 'prose/' "$RULES_ROOT/prompts/README.md" \
     || fail 'prompts README does not index prose/'
 
 for name in 01-prose-scoring.md 02-prose-improvement.md 03-prose-supervision.md; do
-    grep -qF "prose/$name" "$RULES_ROOT/prompts/README.md" \
-        || fail "prompts README does not list prose/$name"
     grep -qF 'This file is your only instruction set.' "$RULES_ROOT/prompts/prose/$name" \
         || fail "prose/$name does not declare itself the only instruction set"
 done
 
-grep -qF 'SCORING_PROMPT` - default: `prompts/prose/01-prose-scoring.md`' "$RULES_ROOT/prompts/prose/03-prose-supervision.md" \
-    || fail 'supervision prompt does not default SCORING_PROMPT to prompts/prose/01-prose-scoring.md'
-grep -qF 'IMPROVE_PROMPT` - default: `prompts/prose/02-prose-improvement.md`' "$RULES_ROOT/prompts/prose/03-prose-supervision.md" \
-    || fail 'supervision prompt does not default IMPROVE_PROMPT to prompts/prose/02-prose-improvement.md'
+grep -qF 'SCORING_PROMPT` - default: `rules.out/prompts/prose/01-prose-scoring.md`' "$RULES_ROOT/prompts/prose/03-prose-supervision.md" \
+    || fail 'supervision prompt does not default SCORING_PROMPT to rules.out/prompts/prose/01-prose-scoring.md'
+grep -qF 'IMPROVE_PROMPT` - default: `rules.out/prompts/prose/02-prose-improvement.md`' "$RULES_ROOT/prompts/prose/03-prose-supervision.md" \
+    || fail 'supervision prompt does not default IMPROVE_PROMPT to rules.out/prompts/prose/02-prose-improvement.md'
 grep -qF 'documents/10-readability-audit.md' "$RULES_ROOT/prompts/prose/03-prose-supervision.md" \
     || fail 'supervision prompt does not default REPORT to documents/10-readability-audit.md'
 

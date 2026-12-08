@@ -1,25 +1,28 @@
 #
 #	Makefile for 00-project-rules.
 #
-#	This repository owns the shared rules that every project pins. The two
-#	commands that matter:
+#	This repository owns the shared rules that every project imports into
+#	rules.out/. The commands that matter:
 #
-#		test:     run this repository's suite, including the end-to-end check
-#		          that vendors this version into 00-project-skeleton and runs
-#		          the shared validator there.
-#		release:  gate the version and tag it. A tag is the only thing a
-#		          project can pin, so nothing reaches a project without this.
+#		test:     run this repository's suite, including bundle packaging,
+#		          HTTP/cache import, and end-to-end integration against
+#		          00-project-skeleton.
+#		bundle:   build the deterministic bundle for VERSION under bundles.out/.
+#		release:  gate the version, tag it, and build its bundle.
+#		publish:  push the branch + tag and publish the bundle to GitHub Releases.
 #
-#	Vendoring into a project is not a make target here, on purpose: it happens
-#	in a task, against one named project, and it is recorded.
-#	  sh tools/rules-vendor.sh <project> [--dry-run] [--force]
+#	Pinning or converting a project happens against one named project:
+#	  sh tools/rules-pin.sh <project> [--dry-run] [--convert] [--force]
 
-.PHONY: all test release release-same-day dry-run next manifest
+.PHONY: all test bundle release release-same-day publish publish-dry-run dry-run next manifest clean
 
 all: test
 
 test:
 	sh tools/rules-test.sh
+
+bundle:
+	sh tools/rules-bundle.sh
 
 dry-run:
 	sh tools/rules-release.sh --dry-run
@@ -28,7 +31,7 @@ next:
 	@sh tools/rules-release.sh --next
 
 manifest:
-	@echo "MANIFEST ($(shell grep -c . MANIFEST) files), version $(shell cat VERSION)"
+	@echo "MANIFEST ($(shell grep -c . MANIFEST) files), version $(shell tr -d '[:space:]' < VERSION)"
 	@cat MANIFEST
 
 release:
@@ -37,3 +40,12 @@ release:
 # The exception, not the habit: initial build-out and corrections only.
 release-same-day:
 	sh tools/rules-release.sh --same-day
+
+publish:
+	sh tools/rules-publish.sh
+
+publish-dry-run:
+	sh tools/rules-publish.sh --dry-run
+
+clean:
+	rm -rf bundles.out

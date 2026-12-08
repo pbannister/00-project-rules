@@ -1,6 +1,6 @@
 # Session Log
 
-Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `prompts/03-conventions.md`).
+Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `rules.out/prompts/03-conventions.md`).
 
 A session is the append-only log of everything that happened in a unit of work.
 It lives outside the harness and outside the model's context window, so that both can be replaced without losing the record.
@@ -12,7 +12,7 @@ The interfaces are `getSession(id)`, `emitEvent(id, event)`, and `getEvents()`, 
 - A harness that fails is rebooted with `wake(sessionId)`, reads the log with `getSession(id)`, and resumes from the last event.
 - The harness writes each step with `emitEvent(id, event)` so the record is durable rather than reconstructed.
 - State that exists only in a conversation is not a session log.
-- The project names the durable artifact a resumption reads first: `TODO.md`, the record forms (`records/README.md`), or the repository itself.
+- The project names the durable artifact a resumption reads first: `TODO.md`, the record forms (`rules.out/records/README.md`), or the repository itself.
 
 ## 2. Context is recoverable, not merely discarded
 
@@ -25,5 +25,5 @@ The interfaces are `getSession(id)`, `emitEvent(id, event)`, and `getEvents()`, 
 ## 3. Session boundary
 
 - A session boundary is recorded before the harness is replaced, not after.
-- `records/README.md` owns the handoff record and its rules; this capability adds only that the record is written from the log and carries the session identifier.
+- `rules.out/records/README.md` owns the handoff record and its rules; this capability adds only that the record is written from the log and carries the session identifier.
 - A resumption that cannot locate its session identifier stops and asks rather than reconstructing the session from conversation memory.

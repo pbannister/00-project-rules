@@ -14,26 +14,25 @@
 set -eu
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
 
 . "$DIRECTORY_SCRIPT/lib/test_helpers.sh"
 skip_unless_tool python3
 
-python3 - "$REPOSITORY_ROOT" <<'PY'
+python3 - "$DIRECTORY_SCRIPT" <<'PY'
 import os
 import re
 import sys
 
-root = sys.argv[1]
+directory_tests = sys.argv[1]
 
 
-def read(rel):
-    with open(os.path.join(root, rel), encoding="utf-8") as handle:
+def read(name):
+    with open(os.path.join(directory_tests, name), encoding="utf-8") as handle:
         return handle.read()
 
 
-validator = read("tests/09-prompt-contract.sh")
-corpus = read("tests/10-prompt-validator.sh")
+validator = read("09-prompt-contract.sh")
+corpus = read("10-prompt-validator.sh")
 
 # `# <id>.` at the start of a comment line in the validator is a declared check.
 declared = set(re.findall(r"^# (\d+(?:\.\d+)*)\.?\s", validator, re.M))

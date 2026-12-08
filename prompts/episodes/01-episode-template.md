@@ -3,7 +3,7 @@
 - Copy this file into `prompts/episodes/` with the next free number.
 - Replace every `<placeholder>` with concrete content.
 - Remove the Filled Example section before dispatching the episode.
-- Follow `prompts/how-to-write-episodes.md`.
+- Follow `rules.out/prompts/how-to-write-episodes.md`.
 
 ## EPISODE-GOAL
 * One sentence stating the single goal of the episode.

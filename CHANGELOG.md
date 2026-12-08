@@ -10,6 +10,57 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.1] - 2026-12-08
+
+Impact: breaking — projects now import versioned shared-rules bundles into
+`rules.out/`, a non-version-controlled directory, instead of committing 47
+vendored shared files into each project repository.
+
+### Added
+
+- `tools/rules-bundle.sh`: packages `MANIFEST` deterministically into
+  `project-rules-v<version>.tar.gz` alongside `SHA256SUMS`, `MANIFEST.sha256`,
+  `VERSION`, and `RELEASE-NOTES.md`.
+- `tools/rules-publish.sh`: pushes `main` and `v<version>` and publishes the
+  versioned bundle assets to GitHub Releases (`pbannister/00-project-rules`).
+- `tools/rules-import.sh` (seeded into projects at `scripts/rules-import.sh`):
+  resolves the pinned bundle from local cache (`~/.cache/project-rules/`),
+  local bundle store, `RULES_BUNDLE`, or GitHub Releases, verifies `sha256` and
+  `manifest_sha256` against `rules.lock`, and unpacks into `rules.out/`.
+- `tools/rules-pin.sh`: pins a project's `rules.lock` to a bundle version and,
+  under `--convert`, migrates existing projects by removing unmodified legacy
+  vendored files.
+- `tests/10-prompt-validator.sh`: rejection case for a task authorizing an
+  operation on `rules.out/` (check 12).
+
+### Changed
+
+- `prompts/01-contract.md`: shared rule paths in section 2 resolve under
+  `rules.out/`; section 7 adds `rules.out/` to required directories and
+  protected paths; `rules.lock` pins bundle and manifest SHA-256 digests.
+- `prompts/02-workflow.md`: baseline and conditional shared loads read from
+  `rules.out/prompts/`; local `prompts/[12][0-9]-*.md` extensions load after
+  the baseline; context budget raised to `47104` bytes (46 KiB) to accommodate
+  the `rules.out/` path prefixes.
+- All shared prompt, capability, guide, prose, record, test, and eval files
+  reference shared artifacts under `rules.out/...` and project-local artifacts
+  under `prompts/...`, making common versus project-specific rules explicit at
+  every reference.
+- `scripts/rules-check.sh`, `scripts/rules-conform.sh`, `scripts/rules-eval-task.sh`,
+  `tests/09-prompt-contract.sh`, `tests/10-prompt-validator.sh`,
+  `tests/13-corpus-coverage.sh`, and `tests/lib/test_helpers.sh` operate from
+  `rules.out/` against the consuming project root.
+
+### Removed
+
+- `tools/rules-vendor.sh`, replaced by `tools/rules-pin.sh` and
+  `tools/rules-import.sh`.
+
+Covered by: `tools/tests/01-bundle-import.sh`, `tools/tests/02-integrity.sh`,
+`tools/tests/03-overlay.sh`, `tools/tests/04-skeleton-integration.sh`,
+`tools/tests/07-eval-task.sh`, `tools/tests/09-prose-prompts.sh`, and
+`tests/10-prompt-validator.sh` (check 12).
+
 ## [2026-11-27.2] - 2026-11-27
 
 Impact: wording — the always-loaded context budget is raised from 42 KiB to

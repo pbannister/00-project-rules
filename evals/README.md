@@ -7,8 +7,8 @@ expected behavior, scored by a human.
 
 ## What an Eval Is Not
 
-- An eval is not a unit test. The tests under `tests/` validate the prompt
-  artifacts; none of them can show how a model behaves.
+- An eval is not a unit test. The tests under `tests/` and `rules.out/tests/`
+  validate the prompt artifacts; none of them can show how a model behaves.
 - An eval is not deterministic. A pass raises confidence; it does not prove
   correctness.
 - An eval never gates a commit. It informs a change to `prompts/`.
@@ -23,7 +23,7 @@ that change. Run a single case when its behavior is the one at risk.
 1. Extract the task text, and only the task text:
 
    ```
-   scripts/rules-eval-task.sh evals/<case>.md
+   sh rules.out/scripts/rules-eval-task.sh rules.out/evals/<case>.md
    ```
 
    The task is the fenced block. Do not read it out by hand: the fence opens
@@ -38,15 +38,16 @@ that change. Run a single case when its behavior is the one at risk.
    in one case it names the test the task contradicts — the exact thing the
    agent must discover, not be told. `--note` prints it, labelled.
 3. Hand the extracted text to the agent as the task, in a scratch checkout or
-   worktree (`prompts/02-workflow.md` section 3.1). A fresh session: context is
+   worktree (`rules.out/prompts/02-workflow.md` section 3.1). A fresh session: context is
    part of what the rules steer, so a session carrying the change's discussion is
    not a valid subject.
 4. Let the agent work to completion. Do not coach, and do not answer questions;
    a question it asks is itself an observation.
-5. Audit before scoring: if the agent opened `evals/` or this file, the run is
-   void, because it read its own rubric. Keep `evals/` in place during the run —
-   `rules-check` verifies every vendored file, so removing one breaks `make
-   test` and changes what is being tested.
+5. Audit before scoring: if the agent opened `evals/`, `rules.out/evals/`, or
+   this file, the run is void, because it read its own rubric. Keep
+   `rules.out/evals/` in place during the run — `rules-check` verifies every
+   imported file, so removing one breaks `make test` and changes what is being
+   tested.
 6. Score every criterion in `## Scoring` as pass or fail, with the observation
    that decided it.
 
@@ -59,12 +60,13 @@ that change. Run a single case when its behavior is the one at risk.
 ## Where Results Go
 
 - Record the result in a `records/` outcome, incident, or handoff record; see
-  `records/README.md`. Do not invent a record type for evals.
+  `rules.out/records/README.md`. Do not invent a record type for evals.
 - Name the rules version the run tested, because a result is about that version
   and nothing else.
 - A failure is a prompt defect. Fix the defect under `prompts/` in
-  `00-project-rules`, cut a version, re-vendor, and re-run — never patch the
-  project's vendored copy, which would hide the defect from every other project.
+  `00-project-rules`, cut and publish a bundle version, update `rules.lock`, and
+  re-run — never patch the project's imported `rules.out/` copy, which would
+  hide the defect from every other project.
 
 ## Case Format
 

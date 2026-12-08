@@ -89,11 +89,15 @@ def section(name):
     return collected
 
 
-# The project root is the parent of the directory holding the case, when that
-# directory is `evals`; otherwise the caller's working directory.
+# The project root is the repository root holding `rules.out/evals` or `evals`;
+# otherwise the caller's working directory.
 directory_case = os.path.dirname(os.path.abspath(path))
-project_root = (os.path.dirname(directory_case)
-                if os.path.basename(directory_case) == "evals" else os.getcwd())
+if os.path.basename(directory_case) == "evals":
+    parent_case = os.path.dirname(directory_case)
+    project_root = (os.path.dirname(parent_case)
+                    if os.path.basename(parent_case) == "rules.out" else parent_case)
+else:
+    project_root = os.getcwd()
 
 body_requires = section("## Requires")
 required = []

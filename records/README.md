@@ -109,18 +109,18 @@ Example structure:
 
 - Write the outcome record only after the episode settles and the human reviews it.
 - A record cannot cite its own commit hash: commit the work first, then write the record in a second commit and cite the work commit. Never write a placeholder hash.
-- A behavioral repair to executable code names its regression test in the record (see `prompts/02-workflow.md` section 4).
+- A behavioral repair to executable code names its regression test in the record (see `rules.out/prompts/02-workflow.md` section 4).
 - A record must not quote the patterns a sanitization gate refuses; describe them generically, or the record refuses itself.
 - Record an unattributable state change in `TODO.md` to confirm; do not silently revert it.
 - "Unexplained" is a result: record it rather than guessing.
-- A status update the task requires (in `TODO.md` or in a referenced record) rides with the work commit; the outcome record is a separate, post-review commit (see `prompts/02-workflow.md` §7.1).
+- A status update the task requires (in `TODO.md` or in a referenced record) rides with the work commit; the outcome record is a separate, post-review commit (see `rules.out/prompts/02-workflow.md` §7.1).
 - Reference the commit hashes.
 - Do not paste model transcripts into records.
 - Do not record generated output or logs.
 - Mark every verification with its date: `verified 2026-08-22`.
 - When a later session finds facts stale, append a correction with the new fact and date; do not silently rewrite the old record.
 - Live-state facts belong in generated documents or in records with verification dates, never in unmarked prose.
-- Prefer generated documents over hand-written ones for anything that reflects live state; see `prompts/03-conventions.md`.
+- Prefer generated documents over hand-written ones for anything that reflects live state; see `rules.out/prompts/03-conventions.md`.
 - After an incident, write the incident record with root cause and lessons before starting new work.
 - A handoff record warns the next session that earlier facts may be stale; include a drift table when addresses or states changed.
 

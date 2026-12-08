@@ -35,10 +35,18 @@ pass_test() {
 }
 
 # A project may extend these helpers. `tests/lib/project_helpers.sh` is
-# project-owned and never vendored, so a project adds its own helpers there
-# instead of forking this file — and a fork is what breaks silently: the next
-# version overwrites it and every test that used the additions fails at once.
-# The file is optional; most projects do not have one.
-if [ -f "$(dirname -- "$0")/lib/project_helpers.sh" ]; then
-    . "$(dirname -- "$0")/lib/project_helpers.sh"
+# project-owned, so a project adds its own helpers there instead of forking
+# this file. Resolve it whether the calling test lives in `tests/` or in
+# `rules.out/tests/`, and guard against double-sourcing.
+if [ "${_PROJECT_HELPERS_LOADED:-0}" != 1 ]; then
+    _directory_caller=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+    if [ -f "$_directory_caller/lib/project_helpers.sh" ]; then
+        _PROJECT_HELPERS_LOADED=1
+        . "$_directory_caller/lib/project_helpers.sh"
+    elif [ "$(basename -- "$(dirname -- "$_directory_caller")")" = 'rules.out' ] \
+            && [ -f "$_directory_caller/../../tests/lib/project_helpers.sh" ]; then
+        _PROJECT_HELPERS_LOADED=1
+        . "$_directory_caller/../../tests/lib/project_helpers.sh"
+    fi
+    unset _directory_caller
 fi

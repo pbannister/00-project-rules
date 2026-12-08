@@ -33,8 +33,8 @@ Use the default when a value is missing.
   - `apply`: score; improve into a staging directory; write an accepted revision to the originals.
 - `REPORT` - the report path.
   Default: `documents/10-readability-audit.md`.
-- `SCORING_PROMPT` - default: `prompts/prose/01-prose-scoring.md`.
-- `IMPROVE_PROMPT` - default: `prompts/prose/02-prose-improvement.md`.
+- `SCORING_PROMPT` - default: `rules.out/prompts/prose/01-prose-scoring.md`.
+- `IMPROVE_PROMPT` - default: `rules.out/prompts/prose/02-prose-improvement.md`.
 - `EXCLUDE` - paths to skip.
   Default: `REPORT`.
 - `OUTPUT_DIR` - where revised drafts are written in `suggest` and `apply` modes.

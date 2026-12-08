@@ -1,6 +1,6 @@
 # Version Information
 
-Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `prompts/03-conventions.md`).
+Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `rules.out/prompts/03-conventions.md`).
 
 A program version is a build-time fact, not a source literal.
 

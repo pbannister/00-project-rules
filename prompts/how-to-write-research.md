@@ -4,7 +4,7 @@ This document defines how a human directs a research or study series.
 * Research precedes a design commitment; its findings feed the open questions
   in `TODO.md` before the specification is written.
 * A study series compares several candidates on one set of criteria.
-* Apply naming rules from `prompts/flavors/01-semantic-sort-naming.md`.
+* Apply naming rules from `rules.out/prompts/flavors/01-semantic-sort-naming.md`.
 
 ## 1. One Criteria File
 

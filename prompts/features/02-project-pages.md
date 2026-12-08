@@ -32,7 +32,7 @@ does not push to the web server itself.
   the owning host, not the build host.
 - `PROJECT-PAGES-R004` — **Every `.md` file under `prompts/` (the entire tree, including
   subdirectories), `documents/`, and `records/` must be published as its own
-  full-text page** (e.g. `prompts-common-02-universal-rules.html`), linked
+  full-text page** (e.g. `prompts-common-03-glossary.html`), linked
   from the index pages. Markdown is rendered to HTML at build time (pandoc
   when available, minimal fallback otherwise).
 - `PROJECT-PAGES-R005` — `todo.html` stays condensed: open items with continuation text, completed

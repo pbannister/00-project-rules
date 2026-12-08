@@ -18,8 +18,12 @@
 set -eu
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
-SCRIPT_CHECK="$REPOSITORY_ROOT/tests/09-prompt-contract.sh"
+if [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'rules.out' ]; then
+    REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/../.." && pwd)
+else
+    REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
+fi
+SCRIPT_CHECK="$DIRECTORY_SCRIPT/09-prompt-contract.sh"
 
 . "$DIRECTORY_SCRIPT/lib/test_helpers.sh"
 skip_unless_tool python3
@@ -53,12 +57,16 @@ reset() {
         # reports separately; silently failing 54 cases would say the rules were
         # wrong when the repository was.
         (cd "$REPOSITORY_ROOT" && tar --exclude=./.git --exclude=./site.out \
-            --exclude=./dataflow.out --exclude=./logs -cf - .) \
+            --exclude=./dataflow.out --exclude=./logs --exclude=./tests.out -cf - .) \
             | (cd "$DIRECTORY_ROOT" && tar -xf -)
     else
         (cd "$REPOSITORY_ROOT" && git ls-files -z \
             | tar --null -T - --ignore-failed-read -cf -) \
             | (cd "$DIRECTORY_ROOT" && tar -xf -)
+        if [ -d "$REPOSITORY_ROOT/rules.out" ]; then
+            mkdir -p "$DIRECTORY_ROOT/rules.out"
+            cp -R "$REPOSITORY_ROOT/rules.out/." "$DIRECTORY_ROOT/rules.out/"
+        fi
     fi
     # The adversarial cases mutate a feature and a task with known shape. Using
     # the project's own corpus made this corpus non-portable: a project that does
@@ -122,11 +130,11 @@ FIXTURE_TASK
 }
 
 FILE_TASK="$DIRECTORY_ROOT/prompts/tasks/89-site-build-implement.md"
-FILE_WORKFLOW="$DIRECTORY_ROOT/prompts/02-workflow.md"
-FILE_CONTRACT="$DIRECTORY_ROOT/prompts/01-contract.md"
+FILE_WORKFLOW="$DIRECTORY_ROOT/rules.out/prompts/02-workflow.md"
+FILE_CONTRACT="$DIRECTORY_ROOT/rules.out/prompts/01-contract.md"
 FILE_FEATURE="$DIRECTORY_ROOT/prompts/features/89-site-build.md"
-FILE_FEATURE_02="$DIRECTORY_ROOT/prompts/features/02-project-pages.md"
-FILE_EPISODE="$DIRECTORY_ROOT/prompts/episodes/01-episode-template.md"
+FILE_FEATURE_02="$DIRECTORY_ROOT/rules.out/prompts/features/02-project-pages.md"
+FILE_EPISODE="$DIRECTORY_ROOT/rules.out/prompts/episodes/01-episode-template.md"
 
 count_case=0
 count_accept=0
@@ -249,29 +257,30 @@ expect_reject 10 'feature referenced but no TASK-FEATURES' 'references a feature
 reset; sed -i '/^## TASK-ACCEPTANCE$/d; /^- `FIXTURE-R/d' "$FILE_TASK"
 expect_reject 10 'TASK-FEATURES without TASK-ACCEPTANCE' 'has TASK-FEATURES but no TASK-ACCEPTANCE'
 
-reset; sed -i 's#`prompts/features/89-site-build.md`#`prompts/03-conventions.md`#' "$FILE_TASK"
+reset; sed -i 's#`prompts/features/89-site-build.md`#`rules.out/prompts/03-conventions.md`#' "$FILE_TASK"
 expect_reject 10 'TASK-FEATURES lists a non-feature' 'TASK-FEATURES must list feature files'
 
 reset; sed -i 's#`prompts/features/89-site-build.md`#`prompts/features/99-missing.md`#' "$FILE_TASK"
 expect_reject 10 'TASK-FEATURES lists a missing feature' 'TASK-FEATURES names a missing feature'
 
 # --- checks 1, 2, 3, 8, 11: corpus and registry ---
-reset; sed -i 's#| `prompts/how-to-write-research.md` |#| `prompts/99-missing.md` |#' "$FILE_CONTRACT"
+reset; sed -i 's#| `rules.out/prompts/how-to-write-research.md` |#| `rules.out/prompts/99-missing.md` |#' "$FILE_CONTRACT"
 expect_reject 1 'registry path that does not exist' 'registry path does not exist'
 
 reset; printf '%s\n' 'See `prompts/does-not-exist.md`.' >> "$FILE_WORKFLOW"
 expect_reject 2 'unresolved prompt reference' 'reference does not exist'
 
-reset; cp "$FILE_FEATURE" "$DIRECTORY_ROOT/prompts/features/01-dup.md"
+reset; cp "$FILE_FEATURE" "$DIRECTORY_ROOT/prompts/features/02-dup.md"
 expect_reject 3 'duplicate feature number' 'duplicate feature number'
 
-reset; printf '# Temporary rule file\n' > "$DIRECTORY_ROOT/prompts/common/04-temp.md"
+reset; mkdir -p "$DIRECTORY_ROOT/prompts/common"
+printf '# Temporary rule file\n' > "$DIRECTORY_ROOT/prompts/common/04-temp.md"
 expect_reject 8 'unregistered universal rule file' 'not in the contract section 2 registry'
 
 reset; printf '%s\n' '- Change only what the task requires.' >> "$FILE_WORKFLOW"
 expect_reject 11 'duplicated authoritative rule' 'duplicated in'
 
-reset; sed -i '/Change only what the task requires/d' "$DIRECTORY_ROOT/prompts/common/01-universal-rules.md"
+reset; sed -i '/Change only what the task requires/d' "$DIRECTORY_ROOT/rules.out/prompts/common/01-universal-rules.md"
 expect_reject 11 'a rule-family marker removed from its owner' 'marker not found in'
 
 # --- checks 6, 6.1: features, episodes ---
@@ -318,9 +327,9 @@ reset; rm "$DIRECTORY_ROOT/AGENTS.md"
 expect_reject 9.1 'missing agent entry point' 'AGENTS.md is missing'
 
 reset; printf '# Agent Entry Point\n\nRun `make test`.\n' > "$DIRECTORY_ROOT/AGENTS.md"
-expect_reject 9.1 'agent entry point without pointers' 'AGENTS.md does not point at prompts/01-contract.md'
+expect_reject 9.1 'agent entry point without pointers' 'AGENTS.md does not point at rules.out/prompts/01-contract.md'
 
-reset; printf '# Agent Entry Point\n\n- `prompts/01-contract.md`\n- `prompts/02-workflow.md`\n- `prompts/03-conventions.md`\n- `prompts/how-to-write-tasks.md`\n' > "$DIRECTORY_ROOT/AGENTS.md"
+reset; printf '# Agent Entry Point\n\n- `rules.out/prompts/01-contract.md`\n- `rules.out/prompts/02-workflow.md`\n- `rules.out/prompts/03-conventions.md`\n- `rules.out/prompts/how-to-write-tasks.md`\n' > "$DIRECTORY_ROOT/AGENTS.md"
 expect_reject 9.1 'entry point that omits the check command' 'does not name the `make test` command'
 
 reset; printf '%s\n' '- Change only what the task requires.' >> "$DIRECTORY_ROOT/AGENTS.md"
@@ -342,8 +351,11 @@ expect_reject 12 'a task authorizing generated output' 'authorizes a protected p
 reset; sed -i 's#`scripts/site-build.sh`#`tests.out/03-leak-gate/page.html`#' "$FILE_TASK"
 expect_reject 12 'a task authorizing the test working directory' 'authorizes a protected path'
 
+reset; sed -i 's#`scripts/site-build.sh`#`rules.out/prompts/01-contract.md`#' "$FILE_TASK"
+expect_reject 12 'a task authorizing an imported shared rule' 'authorizes a protected path'
+
 # --- check 13: capability registry ---
-reset; sed -i '\#^    - `execution/06-execution-boundary.md`$#d' "$DIRECTORY_ROOT/prompts/03-conventions.md"
+reset; sed -i '\#^    - `execution/06-execution-boundary.md`$#d' "$DIRECTORY_ROOT/rules.out/prompts/03-conventions.md"
 expect_reject 13 'capability convention missing from Applicability' 'not listed in the Applicability section'
 
 # --- check 14: undeclared top-level directories ---
@@ -357,7 +369,7 @@ expect_reject 14 'a third-party checkout inside the working tree' 'top-level dir
 # The dependency is added here rather than assumed, because the shared feature no
 # longer names a project-specific one.
 reset; sed -i '/^## Dependencies$/a - `89-site-build.md`' "$FILE_FEATURE_02"
-sed -i 's#`prompts/features/89-site-build.md`#`prompts/features/02-project-pages.md`#' "$FILE_TASK"
+sed -i 's#`prompts/features/89-site-build.md`#`rules.out/prompts/features/02-project-pages.md`#' "$FILE_TASK"
 expect_accept 'acceptance reachable through a feature dependency'
 
 reset; cat > "$DIRECTORY_ROOT/prompts/features/90-eval-sample.md" <<'EOF'
@@ -384,8 +396,8 @@ expect_accept 'a feature that declares no dependencies'
 reset; sed -i '/^## TASK-CONTEXT$/,/^## TASK-FILES$/{/^## TASK-FILES$/!d}' "$FILE_TASK"
 expect_accept 'a task without the optional TASK-CONTEXT section'
 
-reset; printf '\n## How this project does it\n\n- This project appends a project section.\n' >> "$DIRECTORY_ROOT/prompts/03-conventions.md"
-expect_accept 'a project appendix on a shared rule file'
+reset; printf '\n## Local Rule\n\n- This project adds a local rule in its own prompt file.\n' >> "$DIRECTORY_ROOT/prompts/10-project.md"
+expect_accept 'a local rule extension in prompts/10-project.md'
 
 reset; printf '#!/bin/sh\nwhile IFS= read -r line; do\n    :\ndone < "$1"\n' > "$DIRECTORY_ROOT/scripts/loop-input.sh"
 expect_accept 'a script that reads a file, not standard input'

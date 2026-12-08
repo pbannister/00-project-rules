@@ -682,7 +682,7 @@ A document can be strong overall and still trigger on one weak dimension.
   Never edit a target document.
 - Do not write the report to a file unless the task asks for it.
   Return it as text.
-- Do not open `evals/`, a scoring rubric other than this file, or a previous audit.
+- Do not open `evals/`, `rules.out/evals/`, a scoring rubric other than this file, or a previous audit.
 - Score every target file.
   Do not sample.
 - Keep the human report under 6,000 words unless the corpus is larger than 20 documents.
