@@ -55,7 +55,8 @@ This table records authority and precedence. What each file defines is described
 | `tools/*.md` | conventions | only when that tool is used |
 | `prompts/common/03-glossary.md` | descriptive | as a reference when a term's meaning decides the work; it defines terms and states no rule |
 | `common.in/prompts/README.md`, `prompts/features/00-features.md`, `prompts/tasks/00-tasks.md`, `prompts/episodes/00-episodes.md` | descriptive | orientation only |
-| `README.md`, `AGENTS.md`, `documents/*.md` | descriptive | as context |
+| `common.in/documents/README.md` | descriptive | the inherited documents index; orientation only |
+| `README.md`, `AGENTS.md`, `documents/*.md`, `common.in/documents/*.md` | descriptive | as context |
 
 - A `how-to-write-*` file is addressed to the human who writes the artifact; the LLM reads it to interpret and validate that artifact. It is not a source of task requirements.
 - The prose prompts are self-contained stage instructions.
@@ -151,7 +152,8 @@ The required directories, and where a new file goes:
 - `scripts/` — shell scripts.
 - `tests/` — tests and validation code.
 - `evals/` — behavioral evaluation cases for a real agent.
-- `documents/` — human-consumption documents.
+- `documents/` — this project's own human-consumption documents.
+- `common.in/documents/` — inherited documents shipped with the imported bundle; not version-controlled.
 - `records/` — outcome, incident, and handoff records.
 - `tools/` — tool-specific rules.
 - `dataflow.in/` — input data.
@@ -165,6 +167,7 @@ The required directories, and where a new file goes:
 - A test clears its subdirectory before it runs, and removes it only after it passes; a failing test leaves its files for inspection.
 - Log filenames must begin with the sortable prefix `YYYY-MM-DD-HH-MM-SS-<description>.log`.
 - Place every new file in a directory listed here or in the permitted root set.
+- A document this project writes goes in `documents/`; an inherited document arrives in `common.in/documents/` with the bundle and is never edited.
 - The project structure is the canonical root-level files, any declared tool-specific root files or directories, and the directories listed here.
 - Generated directories and files must follow the generated-file rules in `common.in/prompts/03-conventions.md`.
 

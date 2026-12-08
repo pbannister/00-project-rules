@@ -34,10 +34,14 @@ duplicates=$(sort "$RULES_ROOT/MANIFEST" | uniq -d)
 
 # 3. Every file in the shared tree is listed. records/ is exempt: it may hold
 #    this repository's own records, and only records/README.md is shared.
+#    notes/ is exempt: it holds maintainer notes that are not inherited.
 #    prompts/1x-*.md is exempt too: a file numbered after the shared ones is
 #    project-local by definition, the place a project states what it has, so it
 #    must never be vendored into another project.
-for directory in prompts evals tests; do
+#
+#    documents/ is checked: it is exactly the inherited document set, so a new
+#    document that is forgotten in MANIFEST never reaches a consuming project.
+for directory in documents prompts evals tests; do
     find "$RULES_ROOT/$directory" -type f \
         | sed "s#^$RULES_ROOT/##" | sort > "/tmp/00-manifest.$$.found"
     while read -r rel; do

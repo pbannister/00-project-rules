@@ -59,6 +59,12 @@ rm -f "$DIRECTORY_TEST/rules.lock.before"
 sh "$DIRECTORY_TEST/common.in/scripts/rules-check.sh" "$DIRECTORY_TEST" >/dev/null \
     || fail 'the skeleton with imported common.in failed rules-check'
 
+# The skeleton keeps only its own documents; the inherited set is imported.
+[ -f "$DIRECTORY_TEST/common.in/documents/README.md" ] \
+    || fail 'the skeleton did not import common.in/documents/README.md'
+[ ! -f "$DIRECTORY_TEST/documents/00-pattern-of-interaction.md" ] \
+    || fail 'the skeleton still tracks an inherited document in documents/'
+
 if output=$(cd "$DIRECTORY_TEST" && sh common.in/tests/09-prompt-contract.sh 2>&1); then
     :
 else

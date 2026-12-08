@@ -62,6 +62,13 @@ grep -qxF "version = $version" "$DIRECTORY_PROJECT/rules.lock" \
 cmp -s "$RULES_ROOT/prompts/01-contract.md" "$DIRECTORY_PROJECT/common.in/prompts/01-contract.md" \
     || fail 'imported common.in/prompts/01-contract.md differs from source'
 
+# Inherited documents arrive with the bundle.
+[ -f "$DIRECTORY_PROJECT/common.in/documents/README.md" ] \
+    || fail 'imported common.in/documents/README.md is missing'
+cmp -s "$RULES_ROOT/documents/00-pattern-of-interaction.md" \
+    "$DIRECTORY_PROJECT/common.in/documents/00-pattern-of-interaction.md" \
+    || fail 'imported common.in/documents/00-pattern-of-interaction.md differs from source'
+
 output=$(sh "$DIRECTORY_PROJECT/common.in/scripts/rules-check.sh" "$DIRECTORY_PROJECT") \
     || fail "a freshly pinned project failed rules-check: $output"
 printf '%s\n' "$output" | grep -qF "ok (v$version" \
@@ -124,11 +131,16 @@ if RULES_BUNDLE="$FILE_TAMPER" sh "$DIRECTORY_PROJECT/scripts/rules-import.sh" "
 fi
 
 # 5. Legacy conversion (--convert): removes unmodified legacy vendored files,
-#    refuses locally edited ones unless --force is passed.
+#    refuses locally edited ones unless --force is passed, and drops an
+#    inherited document copy that is byte-identical to the bundle while keeping
+#    a locally edited one.
 DIRECTORY_LEGACY="$DIRECTORY_TEST/legacy"
-mkdir -p "$DIRECTORY_LEGACY/prompts/common" "$DIRECTORY_LEGACY/tests/lib"
+mkdir -p "$DIRECTORY_LEGACY/prompts/common" "$DIRECTORY_LEGACY/tests/lib" "$DIRECTORY_LEGACY/documents"
 printf 'legacy contract\n' > "$DIRECTORY_LEGACY/prompts/01-contract.md"
 printf 'legacy universal\n' > "$DIRECTORY_LEGACY/prompts/common/01-universal-rules.md"
+cp "$RULES_ROOT/documents/00-pattern-of-interaction.md" "$DIRECTORY_LEGACY/documents/00-pattern-of-interaction.md"
+cp "$RULES_ROOT/documents/06-project-pages.md" "$DIRECTORY_LEGACY/documents/06-project-pages.md"
+printf '\nlocal note\n' >> "$DIRECTORY_LEGACY/documents/06-project-pages.md"
 hash_contract=$(sha256sum "$DIRECTORY_LEGACY/prompts/01-contract.md" | cut -d' ' -f1)
 hash_universal=$(sha256sum "$DIRECTORY_LEGACY/prompts/common/01-universal-rules.md" | cut -d' ' -f1)
 cat > "$DIRECTORY_LEGACY/rules.lock" <<EOF
@@ -156,6 +168,10 @@ sh "$RULES_ROOT/tools/rules-pin.sh" "$DIRECTORY_LEGACY" --bundle "$FILE_TARBALL_
     || fail 'legacy vendored prompts/01-contract.md was not removed'
 [ ! -d "$DIRECTORY_LEGACY/prompts/common" ] \
     || fail 'empty legacy prompts/common directory was not pruned'
+[ ! -f "$DIRECTORY_LEGACY/documents/00-pattern-of-interaction.md" ] \
+    || fail 'byte-identical inherited document was not removed'
+[ -f "$DIRECTORY_LEGACY/documents/06-project-pages.md" ] \
+    || fail 'locally edited inherited document was removed'
 [ -f "$DIRECTORY_LEGACY/tests/lib/test_helpers.sh" ] \
     || fail 'thin tests/lib/test_helpers.sh delegate was not installed'
 sh "$DIRECTORY_LEGACY/common.in/scripts/rules-check.sh" "$DIRECTORY_LEGACY" >/dev/null \

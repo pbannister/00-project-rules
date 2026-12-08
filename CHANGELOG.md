@@ -10,6 +10,42 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.3] - 2026-12-08
+
+Impact: breaking — the inherited documents now ship in the versioned bundle and
+unpack into `common.in/documents/`, instead of being copied into each project's
+`documents/` directory.
+
+### Added
+
+- `documents/` joins `MANIFEST`: the twelve inherited documents
+  (`00-pattern-of-interaction.md`, `01-async-worktree.md`, `02-tool-universe.md`,
+  `03-conversation-summary.md`, `04-lessons-from-homelab.md`,
+  `05-lessons-from-MI25.md`, `06-project-pages.md`, `07-prompt-maturity.md`,
+  `08-prompt-corpus-mindmap.md`, `09-prompt-relations-graph.md`,
+  `skeleton-knowledge-graph.md`, and `README.md`).
+- `notes/` holds maintainer notes that are not inherited
+  (`eval-portability.md`, `object-index.md`, `10-readability-audit.md`).
+
+### Changed
+
+- `prompts/01-contract.md`: section 2 registers `common.in/documents/*.md`;
+  section 7 names `documents/` as the project's own documents and
+  `common.in/documents/` as the inherited set.
+- `prompts/02-workflow.md`: section 1 loads an inherited document from
+  `common.in/documents/` only when a task needs its rationale or a field lesson.
+- `prompts/03-conventions.md`, `prompts/README.md`,
+  `prompts/features/02-project-pages.md`,
+  `prompts/capabilities/artifacts/01-generated-documentation.md`, and
+  `records/README.md` distinguish project documents from inherited documents.
+- `tools/tests/00-manifest.sh` checks `documents/`, so a forgotten inherited
+  document fails the suite.
+- `tools/rules-pin.sh --convert` drops a `documents/` copy that is byte-identical
+  to the bundle and keeps a locally edited copy, naming both.
+
+Covered by: `tools/tests/00-manifest.sh`, `tools/tests/01-bundle-import.sh`,
+and `tools/tests/04-skeleton-integration.sh`.
+
 ## [2026-12-08.2] - 2026-12-08
 
 Impact: breaking — a correction to v2026-12-08.1: the non-version-controlled

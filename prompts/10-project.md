@@ -7,3 +7,4 @@
 - `MANIFEST` — the list of files this repository packages into each bundle.
 - `VERSION` — the current released version.
 - `releases/` — one evidence record per released version.
+- `notes/` — maintainer notes that are not inherited by consuming projects.

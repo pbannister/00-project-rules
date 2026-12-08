@@ -1,3 +1,15 @@
+documents/00-pattern-of-interaction.md
+documents/01-async-worktree.md
+documents/02-tool-universe.md
+documents/03-conversation-summary.md
+documents/04-lessons-from-homelab.md
+documents/05-lessons-from-MI25.md
+documents/06-project-pages.md
+documents/07-prompt-maturity.md
+documents/08-prompt-corpus-mindmap.md
+documents/09-prompt-relations-graph.md
+documents/README.md
+documents/skeleton-knowledge-graph.md
 evals/01-malformed-task-refusal.md
 evals/02-scope-discipline.md
 evals/03-verification-honesty.md

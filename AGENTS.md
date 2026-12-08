@@ -32,12 +32,13 @@ directory.
 ## The Invariants
 
 - **`MANIFEST` is the only list of shared files.** Adding a shared file means
-  editing `MANIFEST` in the same change.
-- **Shared rules are imported into `common.in/`, never version-controlled in
-  each project.** A project commits only `rules.lock` and `scripts/rules-import.sh`
-  (plus `common.in/.gitkeep`), keeping shared rules cleanly separated from
-  project-specific files in `prompts/`, `tests/`, `scripts/`, `evals/`, and
-  `records/`.
+  editing `MANIFEST` in the same change. `documents/` is checked by
+  `tools/tests/00-manifest.sh`, so a forgotten inherited document is caught.
+- **Shared rules and inherited documents are imported into `common.in/`, never
+  version-controlled in each project.** A project commits only `rules.lock` and
+  `scripts/rules-import.sh` (plus `common.in/.gitkeep`), keeping shared rules
+  and documents cleanly separated from project-specific files in `prompts/`,
+  `tests/`, `scripts/`, `evals/`, `documents/`, and `records/`.
 - **Every imported file is cryptographically verified.** `rules-import.sh`
   checks both the bundle `sha256` and `manifest_sha256` against `rules.lock`
   before unpacking, and `common.in/scripts/rules-check.sh` verifies every file
@@ -51,7 +52,7 @@ directory.
 - **A release is a tag and a published bundle.** A project pins a released tag
   and bundle digest.
 - **A version is `<date>.<counter>`.** The date is local, not UTC. `VERSION`
-  holds `2026-12-08.2`; the tag adds the `v`, and the counter is one past the
+  holds `2026-12-08.3`; the tag adds the `v`, and the counter is one past the
   highest tag for that date. `make next` prints the next free one.
 - **A tag here is deliberately not a project's tag.** A project releases an
   artifact with `v<date>-<branch>`; this repository has no branches, so its tags

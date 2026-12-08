@@ -97,6 +97,7 @@ The required directories, their purposes, and the placement rule are listed once
 - Document public APIs, non-obvious behavior, invariants, side effects, and externally visible formats.
 - Do not add comments that merely restate the code.
 - Include comments only when requested or when they explain non-obvious behavior.
+- A document this project writes lives in `documents/`; an inherited document lives in `common.in/documents/` and is never edited here.
 - Customize a shared rule by extending, not forking: a project-specific rule goes in a local
   prompt file numbered after the shared ones, and an override quotes the rule it replaces.
   `common.in/scripts/rules-check.sh` fails on an edited imported rule file, so a fork cannot survive an upgrade.

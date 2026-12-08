@@ -9,4 +9,5 @@ A project whose documents reflect live or derived state should keep a single sou
 - The generator provides a validation mode that checks the model and exits nonzero on errors.
 - Every generated document carries a provenance header: `Generated from <model> by <script> — do not edit by hand.`
 - The documents index (`documents/README.md`) marks generated documents as generated.
+- The index covers only this project's own documents; inherited documents live in `common.in/documents/` and are not generated here.
 - The generator's validation mode runs under `make test` when the project defines it.

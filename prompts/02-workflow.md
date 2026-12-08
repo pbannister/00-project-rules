@@ -22,6 +22,7 @@ After the baseline, load only the task-relevant files:
 - Load one capability file from `common.in/prompts/capabilities/artifacts/` or `common.in/prompts/capabilities/execution/` only when the task touches that capability.
 - Load `common.in/prompts/capabilities/execution/06-execution-boundary.md` whenever the task runs commands, inspects a host, or diagnoses a failure, because that file owns the rule that an observation made inside the boundary is evidence about the boundary first.
 - Load `prompts/common/03-glossary.md` as a reference when a term's meaning decides the work; it defines terms and states no rule.
+- Load an inherited document from `common.in/documents/` only when a task needs its rationale or a field lesson; it defines no rule.
 - Load a tool rule file only when the task uses that tool.
 - Load one `common.in/prompts/prose/*.md` file only when running that stage of the prose pipeline; the supervision prompt dispatches the stage agents.
 - Load no other prompt files.

@@ -4,6 +4,7 @@
 - A record is the outcome: what was done, what was decided, and where the work lives.
 - A record is version-controlled.
 - A record is written after the episode settles and the human reviews.
+- An inherited document is context, not a record; a record is written here for this project.
 
 ## Record Types
 

@@ -30,10 +30,11 @@ does not push to the web server itself.
   `unavailable`, so the pages build on a host that never ran the state fetch.
 - `PROJECT-PAGES-R003` — A state fetch that reads hardware, `systemctl`, or the network must run on
   the owning host, not the build host.
-- `PROJECT-PAGES-R004` — **Every `.md` file under `prompts/` (the entire tree, including
+- `PROJECT-PAGES-R004` — **Every `.md` file under the project's own `prompts/` (the entire tree, including
   subdirectories), `documents/`, and `records/` must be published as its own
   full-text page** (e.g. `prompts-common-03-glossary.html`), linked
-  from the index pages. Markdown is rendered to HTML at build time (pandoc
+  from the index pages. `common.in/` is imported input and is never published.
+  Markdown is rendered to HTML at build time (pandoc
   when available, minimal fallback otherwise).
 - `PROJECT-PAGES-R005` — `todo.html` stays condensed: open items with continuation text, completed
   items summarized as a count.

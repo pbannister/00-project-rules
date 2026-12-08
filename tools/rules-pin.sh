@@ -148,11 +148,11 @@ if [ "$dry_run" -eq 1 ]; then
 fi
 
 # Remove legacy in-tree vendored files when converting.
+in_git=0
+if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    in_git=1
+fi
 if [ "$is_legacy_lock" -eq 1 ]; then
-    in_git=0
-    if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-        in_git=1
-    fi
     while read -r _expected_old rel_old; do
         [ -n "$rel_old" ] || continue
         [ -f "$PROJECT_ROOT/$rel_old" ] || continue
@@ -192,6 +192,32 @@ fi
 . "$_directory_project_root/common.in/tests/lib/test_helpers.sh"
 unset _directory_project_root
 SHIM
+    fi
+fi
+
+# Remove inherited documents during --convert. A legacy project copied the
+# skeleton's documents into documents/; a byte-identical copy is now redundant
+# because the same file arrives in common.in/documents/. A copy the project
+# edited is left in place and named, so the local decision survives.
+if [ "$convert" -eq 1 ] && [ -d "$DIRECTORY_TEMP/inspect/documents" ]; then
+    for file_bundle in "$DIRECTORY_TEMP/inspect/documents"/*.md; do
+        [ -f "$file_bundle" ] || continue
+        name_document=$(basename -- "$file_bundle")
+        file_local="$PROJECT_ROOT/documents/$name_document"
+        [ -f "$file_local" ] || continue
+        if ! cmp -s "$file_bundle" "$file_local"; then
+            echo "rules-pin: keep locally edited document documents/$name_document" >&2
+            continue
+        fi
+        if [ "$in_git" -eq 1 ] && git -C "$PROJECT_ROOT" ls-files --error-unmatch -- "documents/$name_document" >/dev/null 2>&1; then
+            git -C "$PROJECT_ROOT" rm -qf -- "documents/$name_document"
+        else
+            rm -f "$file_local"
+        fi
+        echo "rules-pin: remove inherited document documents/$name_document"
+    done
+    if [ -d "$PROJECT_ROOT/documents" ]; then
+        find "$PROJECT_ROOT/documents" -depth -mindepth 1 -type d -exec rmdir {} \; 2>/dev/null || true
     fi
 fi
 

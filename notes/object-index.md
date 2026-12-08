@@ -52,7 +52,7 @@ Importing unpacks the shared files under `common.in/`, keeping `prompts/` solely
 - The contract is multi-object by design (governance, work, paths, output, safety); splitting it by object would fragment the authority the contract exists to establish.
 - The authoritative-file rule makes one file the owner of a precedence class.
   The first question a reader asks is "which file governs?", not "where are paths defined?".
-- A move is a breaking change: `MANIFEST`, `rules.lock` digests, every project's vendored paths, every reference, and the loader depend on the path.
+- A move is a breaking change: `MANIFEST`, `rules.lock` digests, every project's `common.in/` paths, every reference, and the loader depend on the path.
 - The object-first index (this document) adds no file moves.
   It answers one lookup faster: start from an object name, and the table above gives its files.
 
@@ -69,7 +69,7 @@ Status: done in `2026-11-06.1` (breaking).
 The split is the only directory change the content axis argues for.
 The split was a migration, not a rename.
 `2026-11-06.1` updated every shared reference to the moved paths (`releases/v2026-11-06.1.md`).
-Each adopter updates its own `rules.lock` when it re-vendors.
+Each adopter updates its own `rules.lock` when it re-imports.
 
 ## Recommendation
 

@@ -10,20 +10,21 @@ This replaces both copying `prompts/` out of `00-project-skeleton` and committin
 
 | Layer | Lives in (consuming project) | Version-controlled in project? | Verified by |
 |---|---|---|---|
-| **Shared** — contract, workflow, conventions, universal rules, capabilities, flavors, `how-to-write-*`, episode templates, shared features, eval cases, record/test guides, validator | `common.in/` (imported from `project-rules-v<version>.tar.gz`) | No (`rules.lock` pins version + SHA-256) | `scripts/rules-import.sh` + `common.in/scripts/rules-check.sh` |
-| **Local** — `prompts/10-project.md`, `prompts/20-deviations.md`, glossary (`prompts/common/03-glossary.md`), project `features/`, `tasks/`, `episodes/`, `README.md`, `TODO.md`, `Makefile`, scripts, tests, site build | `prompts/`, `tests/`, `scripts/`, root | Yes | project review + `common.in/tests/09-prompt-contract.sh` |
+| **Shared** — contract, workflow, conventions, universal rules, capabilities, flavors, `how-to-write-*`, episode templates, shared features, eval cases, record/test guides, validator, and inherited documents | `common.in/` (imported from `project-rules-v<version>.tar.gz`) | No (`rules.lock` pins version + SHA-256) | `scripts/rules-import.sh` + `common.in/scripts/rules-check.sh` |
+| **Local** — `prompts/10-project.md`, `prompts/20-deviations.md`, glossary (`prompts/common/03-glossary.md`), project `features/`, `tasks/`, `episodes/`, `documents/`, `README.md`, `TODO.md`, `Makefile`, scripts, tests, site build | `prompts/`, `tests/`, `scripts/`, `documents/`, root | Yes | project review + `common.in/tests/09-prompt-contract.sh` |
 
 The boundary rule: *if changing it in one project should change it everywhere, it is shared and lives in `common.in/`; if a project may legitimately differ, it is local and lives in the project's version-controlled tree.*
 
 Path prefixes make this distinction immediate: `common.in/prompts/01-contract.md` is common, whereas `prompts/10-project.md` and `prompts/features/01-...` are project-specific.
+The inherited documents follow the same rule: `common.in/documents/00-pattern-of-interaction.md` is common, whereas `documents/02-configuration-plan.md` is this project's own.
 
 ## The bundle lifecycle
 
 Four scripts implement publishing, pinning, importing, and checking:
 
 1. **Package & Publish** (`tools/rules-bundle.sh`, `tools/rules-release.sh`, `tools/rules-publish.sh` here) — packs `MANIFEST` deterministically into `project-rules-v<version>.tar.gz` alongside `SHA256SUMS`, `MANIFEST.sha256`, and `VERSION`, tags `v<version>`, and publishes the assets to GitHub Releases (`pbannister/00-project-rules`).
-2. **Pin / Convert** (`tools/rules-pin.sh` here) — writes the 5-key `rules.lock` (`version`, `repository`, `asset`, `sha256`, `manifest_sha256`) in a project, installs `scripts/rules-import.sh` when needed, and populates `common.in/`. With `--convert`, it cleanly removes legacy in-tree vendored files after verifying none were locally modified.
-3. **Import** (`scripts/rules-import.sh`, seeded into each project) — resolves `project-rules-v<version>.tar.gz` (from `RULES_BUNDLE`, `~/.cache/project-rules/`, `../00-project-rules/bundles.out/`, or GitHub Releases), verifies `sha256` and `manifest_sha256` against `rules.lock`, and unpacks into `common.in/`. `make test` runs it automatically, so a fresh clone populates `common.in/` on first test run.
+2. **Pin / Convert** (`tools/rules-pin.sh` here) — writes the 5-key `rules.lock` (`version`, `repository`, `asset`, `sha256`, `manifest_sha256`) in a project, installs `scripts/rules-import.sh` when needed, and populates `common.in/`. With `--convert`, it cleanly removes legacy in-tree vendored files after verifying none were locally modified, and drops an inherited document copy that is byte-identical to the bundle while keeping any copy the project edited.
+3. **Import** (`scripts/rules-import.sh`, seeded into each project) — resolves `project-rules-v<version>.tar.gz` (from `RULES_BUNDLE`, `~/.cache/project-rules/`, `../00-project-rules/bundles.out/`, or GitHub Releases), verifies `sha256` and `manifest_sha256` against `rules.lock`, and unpacks the rules and inherited documents into `common.in/`. `make test` runs it automatically, so a fresh clone populates `common.in/` on first test run.
 4. **Verify** (`common.in/scripts/rules-check.sh`, inside the bundle) — verifies `rules.lock`, every file's SHA-256 in `common.in/`, that `common.in/` is not version-controlled (except `common.in/.gitkeep`), that no local prompt restates shared text, and that every deviation anchor in `prompts/20-deviations.md` still matches live text.
 
 ```sh

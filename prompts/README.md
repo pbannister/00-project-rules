@@ -1,6 +1,7 @@
 # README for prompts
 
 In a consuming project, shared rules unpack into `common.in/prompts/` (non-version-controlled, pinned in `rules.lock`), while project-specific prompts live in `prompts/`.
+The inherited documents that explain these rules unpack into `common.in/documents/`.
 
 ## Shared Prompts (`common.in/prompts/`)
 
