@@ -10,6 +10,19 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.4] - 2026-12-08
+
+Impact: wording — raises the always-loaded context budget from `47104` to
+`48128` bytes (47 KiB) after v2026-12-08.3 registered the inherited documents in
+the contract. The skeleton baseline is 46,787 bytes, 317 bytes under the old
+limit; 47 KiB leaves 1,341 bytes of headroom. No rule changes meaning.
+
+### Changed
+
+- `common.in/prompts/02-workflow.md` section 1: `Always-loaded context budget: 48128 bytes (47 KiB)`.
+
+Covered by: `00-project-skeleton`'s `scripts/context-budget.sh` in `make test`.
+
 ## [2026-12-08.3] - 2026-12-08
 
 Impact: breaking — the inherited documents now ship in the versioned bundle and
