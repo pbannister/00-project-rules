@@ -5,12 +5,14 @@
 # existing project from the retired in-tree vendoring scheme.
 #
 # Usage:
-#   rules-pin.sh PROJECT_DIR [--version V] [--bundle FILE] [--dry-run] [--convert] [--force]
+#   rules-pin.sh PROJECT_DIR [--version V] [--bundle FILE] [--dry-run] [--convert] [--prune-documents] [--force]
 #
 #   --version V   pin version V instead of this repository's VERSION
 #   --bundle FILE use an existing project-rules-v<V>.tar.gz instead of building
 #   --dry-run     report what would change and write nothing
 #   --convert     migrate a project from legacy in-tree vendored files to common.in/
+#   --prune-documents  remove a documents/ copy that is byte-identical to the bundle's
+#                      or to the pre-inheritance snapshot in notes/legacy-documents/
 #   --force       under --convert, remove a legacy vendored file even if locally edited;
 #                 otherwise re-import common.in/ unconditionally
 set -eu
@@ -21,7 +23,7 @@ DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 RULES_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
 
 usage() {
-    echo 'usage: rules-pin.sh PROJECT_DIR [--version V] [--bundle FILE] [--dry-run] [--convert] [--force]' >&2
+    echo 'usage: rules-pin.sh PROJECT_DIR [--version V] [--bundle FILE] [--dry-run] [--convert] [--prune-documents] [--force]' >&2
     exit 2
 }
 
@@ -35,6 +37,7 @@ version_arg=''
 bundle_arg=''
 dry_run=0
 convert=0
+prune_documents=0
 force=0
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -50,6 +53,7 @@ while [ $# -gt 0 ]; do
             ;;
         --dry-run) dry_run=1 ;;
         --convert) convert=1 ;;
+        --prune-documents) prune_documents=1 ;;
         --force) force=1 ;;
         -h|--help) usage ;;
         -*) usage ;;
@@ -138,20 +142,37 @@ if [ "$is_legacy_lock" -eq 1 ]; then
     done < "$DIRECTORY_TEMP/legacy"
 fi
 
+# Repository state is needed by both the dry run and the conversion.
+in_git=0
+if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    in_git=1
+fi
+
 if [ "$dry_run" -eq 1 ]; then
     if [ "$is_legacy_lock" -eq 1 ]; then
         echo "rules-pin: dry run: would convert $PROJECT_ROOT from legacy v$old_version ($count_legacy vendored files removed) to bundle v$version"
     else
         echo "rules-pin: dry run: would pin $PROJECT_ROOT from $old_version to v$version ($sha256_bundle)"
     fi
+    if { [ "$convert" -eq 1 ] || [ "$prune_documents" -eq 1 ]; } && [ -d "$DIRECTORY_TEMP/inspect/documents" ]; then
+        for file_bundle in "$DIRECTORY_TEMP/inspect/documents"/*.md; do
+            [ -f "$file_bundle" ] || continue
+            name_document=$(basename -- "$file_bundle")
+            file_local="$PROJECT_ROOT/documents/$name_document"
+            [ -f "$file_local" ] || continue
+            if cmp -s "$file_bundle" "$file_local" \
+                    || { [ -f "$RULES_ROOT/notes/legacy-documents/$name_document" ] \
+                        && cmp -s "$RULES_ROOT/notes/legacy-documents/$name_document" "$file_local"; }; then
+                echo "rules-pin: dry run: would remove inherited document documents/$name_document"
+            else
+                echo "rules-pin: dry run: would keep locally edited document documents/$name_document" >&2
+            fi
+        done
+    fi
     exit 0
 fi
 
 # Remove legacy in-tree vendored files when converting.
-in_git=0
-if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    in_git=1
-fi
 if [ "$is_legacy_lock" -eq 1 ]; then
     while read -r _expected_old rel_old; do
         [ -n "$rel_old" ] || continue
@@ -199,13 +220,15 @@ fi
 # skeleton's documents into documents/; a byte-identical copy is now redundant
 # because the same file arrives in common.in/documents/. A copy the project
 # edited is left in place and named, so the local decision survives.
-if [ "$convert" -eq 1 ] && [ -d "$DIRECTORY_TEMP/inspect/documents" ]; then
+if { [ "$convert" -eq 1 ] || [ "$prune_documents" -eq 1 ]; } && [ -d "$DIRECTORY_TEMP/inspect/documents" ]; then
     for file_bundle in "$DIRECTORY_TEMP/inspect/documents"/*.md; do
         [ -f "$file_bundle" ] || continue
         name_document=$(basename -- "$file_bundle")
         file_local="$PROJECT_ROOT/documents/$name_document"
         [ -f "$file_local" ] || continue
-        if ! cmp -s "$file_bundle" "$file_local"; then
+        if ! cmp -s "$file_bundle" "$file_local" \
+                && ! { [ -f "$RULES_ROOT/notes/legacy-documents/$name_document" ] \
+                    && cmp -s "$RULES_ROOT/notes/legacy-documents/$name_document" "$file_local"; }; then
             echo "rules-pin: keep locally edited document documents/$name_document" >&2
             continue
         fi

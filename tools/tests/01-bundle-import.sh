@@ -138,7 +138,7 @@ DIRECTORY_LEGACY="$DIRECTORY_TEST/legacy"
 mkdir -p "$DIRECTORY_LEGACY/prompts/common" "$DIRECTORY_LEGACY/tests/lib" "$DIRECTORY_LEGACY/documents"
 printf 'legacy contract\n' > "$DIRECTORY_LEGACY/prompts/01-contract.md"
 printf 'legacy universal\n' > "$DIRECTORY_LEGACY/prompts/common/01-universal-rules.md"
-cp "$RULES_ROOT/documents/00-pattern-of-interaction.md" "$DIRECTORY_LEGACY/documents/00-pattern-of-interaction.md"
+cp "$RULES_ROOT/notes/legacy-documents/00-pattern-of-interaction.md" "$DIRECTORY_LEGACY/documents/00-pattern-of-interaction.md"
 cp "$RULES_ROOT/documents/06-project-pages.md" "$DIRECTORY_LEGACY/documents/06-project-pages.md"
 printf '\nlocal note\n' >> "$DIRECTORY_LEGACY/documents/06-project-pages.md"
 hash_contract=$(sha256sum "$DIRECTORY_LEGACY/prompts/01-contract.md" | cut -d' ' -f1)
