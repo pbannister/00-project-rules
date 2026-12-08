@@ -10,6 +10,26 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.6] - 2026-12-08
+
+Impact: breaking — feature numbers are now per layer. A shared feature in
+`common.in/prompts/features/` and a project feature in `prompts/features/` may
+reuse a number, because the path distinguishes them; two features in one
+directory may not. A project may renumber its own features to close the gaps the
+shared features left, without colliding with them.
+
+### Changed
+
+- `common.in/prompts/03-conventions.md` section 3 and
+  `common.in/prompts/how-to-write-features.md` section 2 state the per-layer
+  scope.
+- `common.in/tests/09-prompt-contract.sh` check 3 checks duplicate feature
+  numbers per directory, not across the two layers.
+
+Covered by: `common.in/tests/10-prompt-validator.sh`, which rejects a duplicate
+within `prompts/features/` and accepts a project feature that reuses shared
+feature `02`.
+
 ## [2026-12-08.5] - 2026-12-08
 
 Impact: wording — the always-loaded context budget now names what it measures,

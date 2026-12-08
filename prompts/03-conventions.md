@@ -62,7 +62,7 @@ The required directories, their purposes, and the placement rule are listed once
 
 ## 3. Filename Structure
 
-- Feature numbers must be unique and must match the task, TODO item, or feature dependency.
+- Feature numbers must be unique within their layer: shared features in `common.in/prompts/features/` and project features in `prompts/features/` may reuse a number, but two files in one directory may not. A number must match the task, TODO item, or feature dependency that names it.
 - Use the established feature name.
 - Do not invent a new feature name.
 - Use whole words in directory and filenames.

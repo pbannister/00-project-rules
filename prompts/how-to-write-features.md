@@ -13,7 +13,7 @@ Apply naming rules from `common.in/prompts/flavors/01-semantic-sort-naming.md`.
 ## 2. Feature File Location and Naming
 
 * Feature requirements belong in `prompts/features/`.
-* Feature numbers must be unique.
+* Feature numbers must be unique within their layer: a shared feature and a project feature may share a number, because the path distinguishes them, but two features in one directory may not.
 * Use the established feature name.
 * Do not invent a feature name when an existing project name applies.
 

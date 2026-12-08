@@ -270,7 +270,7 @@ expect_reject 1 'registry path that does not exist' 'registry path does not exis
 reset; printf '%s\n' 'See `prompts/does-not-exist.md`.' >> "$FILE_WORKFLOW"
 expect_reject 2 'unresolved prompt reference' 'reference does not exist'
 
-reset; cp "$FILE_FEATURE" "$DIRECTORY_ROOT/prompts/features/02-dup.md"
+reset; cp "$FILE_FEATURE" "$DIRECTORY_ROOT/prompts/features/01-dup.md"
 expect_reject 3 'duplicate feature number' 'duplicate feature number'
 
 reset; mkdir -p "$DIRECTORY_ROOT/prompts/common"
@@ -371,6 +371,27 @@ expect_reject 14 'a third-party checkout inside the working tree' 'top-level dir
 reset; sed -i '/^## Dependencies$/a - `89-site-build.md`' "$FILE_FEATURE_02"
 sed -i 's#`prompts/features/89-site-build.md`#`common.in/prompts/features/02-project-pages.md`#' "$FILE_TASK"
 expect_accept 'acceptance reachable through a feature dependency'
+
+reset; cat > "$DIRECTORY_ROOT/prompts/features/02-local.md" <<'EOF'
+# Feature: Local Two
+
+## Purpose
+
+Show that a project feature may reuse a shared feature number.
+
+## Requirements
+
+- `LOCAL-TWO-R001` The local feature exists.
+
+## Behavior
+
+- The local feature declares no dependencies.
+
+## Dependencies
+
+- None.
+EOF
+expect_accept 'a project feature may reuse a shared feature number'
 
 reset; cat > "$DIRECTORY_ROOT/prompts/features/90-eval-sample.md" <<'EOF'
 # Feature: Eval Sample

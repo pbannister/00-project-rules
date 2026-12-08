@@ -130,22 +130,22 @@ for rel, text in texts_scan.items():
         if not exists(token.rstrip("/")):
             failures.append(f"{rel}: reference does not exist: {token}")
 
-# 3. Numbering is unique.
+# 3. Numbering is unique within its layer. A shared feature and a project
+#    feature may carry the same number because their paths distinguish them;
+#    two features in one directory may not.
 for patterns, label in ((("common.in/prompts/features/[0-9][0-9]-*.md",
                           "prompts/features/[0-9][0-9]-*.md"), "feature"),
                         (("prompts/tasks/[0-9][0-9]-*.md",), "task")):
-    seen = {}
-    matched_paths = []
     for pattern in patterns:
-        matched_paths.extend(glob.glob(os.path.join(root, pattern)))
-    for path in sorted(matched_paths):
-        base = os.path.basename(path)
-        if base.startswith("00-"):
-            continue
-        seen.setdefault(base[:2], []).append(os.path.relpath(path, root))
-    for number, paths in seen.items():
-        if len(paths) > 1:
-            failures.append(f"duplicate {label} number {number}: {paths}")
+        seen = {}
+        for path in sorted(glob.glob(os.path.join(root, pattern))):
+            base = os.path.basename(path)
+            if base.startswith("00-"):
+                continue
+            seen.setdefault(base[:2], []).append(os.path.relpath(path, root))
+        for number, paths in seen.items():
+            if len(paths) > 1:
+                failures.append(f"duplicate {label} number {number}: {paths}")
 
 # 4. Tasks carry the required sections in order, end with an OUTPUT:
 #    restatement, and keep TASK-FILES in agreement with TASK-DESCRIPTION.
