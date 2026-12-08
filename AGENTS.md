@@ -52,7 +52,7 @@ directory.
 - **A release is a tag and a published bundle.** A project pins a released tag
   and bundle digest.
 - **A version is `<date>.<counter>`.** The date is local, not UTC. `VERSION`
-  holds `2026-12-08.6`; the tag adds the `v`, and the counter is one past the
+  holds `2026-12-08.7`; the tag adds the `v`, and the counter is one past the
   highest tag for that date. `make next` prints the next free one.
 - **A tag here is deliberately not a project's tag.** A project releases an
   artifact with `v<date>-<branch>`; this repository has no branches, so its tags

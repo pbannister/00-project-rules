@@ -372,16 +372,17 @@ reset; sed -i '/^## Dependencies$/a - `89-site-build.md`' "$FILE_FEATURE_02"
 sed -i 's#`prompts/features/89-site-build.md`#`common.in/prompts/features/02-project-pages.md`#' "$FILE_TASK"
 expect_accept 'acceptance reachable through a feature dependency'
 
-reset; cat > "$DIRECTORY_ROOT/prompts/features/02-local.md" <<'EOF'
-# Feature: Local Two
+reset
+cat > "$DIRECTORY_ROOT/prompts/features/90-layer-local.md" <<'EOF'
+# Feature: Layer Local
 
 ## Purpose
 
-Show that a project feature may reuse a shared feature number.
+Show that a project feature may share a number with a shared feature.
 
 ## Requirements
 
-- `LOCAL-TWO-R001` The local feature exists.
+- `LAYER-LOCAL-R001` The local feature exists.
 
 ## Behavior
 
@@ -391,7 +392,26 @@ Show that a project feature may reuse a shared feature number.
 
 - None.
 EOF
-expect_accept 'a project feature may reuse a shared feature number'
+cat > "$DIRECTORY_ROOT/common.in/prompts/features/90-layer-shared.md" <<'EOF'
+# Feature: Layer Shared
+
+## Purpose
+
+Show that a shared feature may share a number with a project feature.
+
+## Requirements
+
+- `LAYER-SHARED-R001` The shared feature exists.
+
+## Behavior
+
+- The shared feature declares no dependencies.
+
+## Dependencies
+
+- None.
+EOF
+expect_accept 'features in different layers may share a number'
 
 reset; cat > "$DIRECTORY_ROOT/prompts/features/90-eval-sample.md" <<'EOF'
 # Feature: Eval Sample

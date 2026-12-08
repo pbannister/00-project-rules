@@ -10,6 +10,21 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.7] - 2026-12-08
+
+Impact: wording — a correction to v2026-12-08.6. The per-layer numbering
+acceptance case used feature number `02`, which a project that has renumbered
+its own features into the gap already uses; the fixture now uses the reserved
+number `90` in both layers, so the case is independent of a project's numbering.
+
+### Changed
+
+- `common.in/tests/10-prompt-validator.sh`: the acceptance case creates
+  `90-layer-local.md` and `90-layer-shared.md`.
+
+Covered by: `common.in/tests/10-prompt-validator.sh` itself, which now passes in
+`00-project-skeleton` and in `linux-wm-configure` with local features `01`–`05`.
+
 ## [2026-12-08.6] - 2026-12-08
 
 Impact: breaking — feature numbers are now per layer. A shared feature in
