@@ -10,6 +10,20 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.5] - 2026-12-08
+
+Impact: wording — the always-loaded context budget now names what it measures,
+the entry point, the common baseline, and the project's local rule files, and a
+project may state its own limit in `prompts/10-project.md`. No rule reverses.
+
+### Changed
+
+- `common.in/prompts/02-workflow.md` section 1: the budget line names the local
+  rule files and the local override.
+
+Covered by: `00-project-skeleton`'s `tests/14-context-budget.sh`, which counts a
+local rule file and exercises the local override.
+
 ## [2026-12-08.4] - 2026-12-08
 
 Impact: wording — raises the always-loaded context budget from `47104` to
