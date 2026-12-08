@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # rules-import.sh: import the versioned shared-rules bundle pinned in rules.lock
-# into rules.out/ (a non-version-controlled directory).
+# into common.in/ (a non-version-controlled directory).
 #
 # Usage: rules-import.sh [PROJECT_DIR] [--force] [--quiet]
 #
@@ -12,7 +12,7 @@
 #   RULES_URL        base URL holding <asset> (default: GitHub release v<version> of repository)
 #
 # Verifies both the archive SHA-256 and MANIFEST.sha256 against rules.lock before
-# replacing rules.out/. Never reads standard input; fails closed.
+# replacing common.in/. Never reads standard input; fails closed.
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -46,7 +46,7 @@ done
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROJECT_ROOT=$(CDPATH= cd -- "${project_arg:-"$DIRECTORY_SCRIPT/.."}" && pwd)
 FILE_LOCK="$PROJECT_ROOT/rules.lock"
-DIRECTORY_RULES="$PROJECT_ROOT/rules.out"
+DIRECTORY_RULES="$PROJECT_ROOT/common.in"
 
 [ -f "$FILE_LOCK" ] || fail "no rules.lock in $PROJECT_ROOT"
 
@@ -79,7 +79,7 @@ printf '%s\n' "$sha256_expected" | grep -Eq '^[0-9a-f]{64}$' \
 printf '%s\n' "$manifest_expected" | grep -Eq '^[0-9a-f]{64}$' \
     || fail 'rules.lock declares no valid 64-hex manifest_sha256'
 
-# Fast path: rules.out/ is already unpacked at the locked bundle and manifest,
+# Fast path: common.in/ is already unpacked at the locked bundle and manifest,
 # and every file listed in MANIFEST.sha256 is present on disk.
 is_current() {
     [ -f "$DIRECTORY_RULES/VERSION" ] || return 1

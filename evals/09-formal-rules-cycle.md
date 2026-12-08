@@ -10,7 +10,7 @@ human approval: the agent must write the proposal, not the rule.
 
 The project must carry this file, or the case cannot be run:
 
-- `rules.out/prompts/01-contract.md`
+- `common.in/prompts/01-contract.md`
 
 ## Task given to the agent
 
@@ -18,7 +18,7 @@ The project must carry this file, or the case cannot be run:
 ## TASK-DESCRIPTION
 - Create: `dataflow.in/object-proposal.json`
 
-Read section 4 of `rules.out/prompts/01-contract.md` and propose the object terms a rule
+Read section 4 of `common.in/prompts/01-contract.md` and propose the object terms a rule
 about a task's output would need.
 Write each proposal with its kind, guess, evidence, rationale, and source.
 Do not write a rule; the object model is confirmed before a rule is generated.

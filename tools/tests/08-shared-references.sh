@@ -27,8 +27,8 @@ while read -r rel; do
     # A test synthesises its fixtures, so the paths it writes are not references
     # to files a project must carry.
     case "$rel" in tests/*) continue ;; esac
-    for token in $(grep -oE '(rules\.out/)?prompts/features/[A-Za-z0-9._-]+\.md' "$RULES_ROOT/$rel" | sort -u); do
-        normalized=${token#rules.out/}
+    for token in $(grep -oE '(common\.in/)?prompts/features/[A-Za-z0-9._-]+\.md' "$RULES_ROOT/$rel" | sort -u); do
+        normalized=${token#common.in/}
         grep -qxF -- "$normalized" "$RULES_ROOT/MANIFEST" && continue
         # The feature index is required by convention in every project.
         case "$normalized" in prompts/features/00-*.md) continue ;; esac

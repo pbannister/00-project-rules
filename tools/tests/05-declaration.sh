@@ -11,8 +11,8 @@ if [ ! -d "$SKELETON" ]; then
     echo "SKIP: skeleton not available at $SKELETON"
     exit 0
 fi
-if ! grep -q '^sha256 = ' "$SKELETON/rules.lock" 2>/dev/null; then
-    echo "SKIP: skeleton not yet converted to bundle model"
+if ! grep -q '^sha256 = ' "$SKELETON/rules.lock" 2>/dev/null || [ ! -d "$SKELETON/common.in" ]; then
+    echo "SKIP: skeleton not yet converted to common.in/"
     exit 0
 fi
 
@@ -41,7 +41,7 @@ git -C "$DIRECTORY_ROOT" init -q
 git -C "$DIRECTORY_ROOT" add -A
 
 # 1. Undeclared, the extras are refused -- for the right reasons.
-if output=$(sh "$DIRECTORY_ROOT/rules.out/tests/09-prompt-contract.sh" "$DIRECTORY_ROOT" 2>&1); then
+if output=$(sh "$DIRECTORY_ROOT/common.in/tests/09-prompt-contract.sh" "$DIRECTORY_ROOT" 2>&1); then
     fail 'an undeclared root file and directory were accepted'
 fi
 printf '%s\n' "$output" | grep -qF 'root file is not permitted by contract section 7: pyproject.toml' \
@@ -63,7 +63,7 @@ This project keeps three things the shared rules cannot know about.
 EOF
 git -C "$DIRECTORY_ROOT" add -A
 
-if ! output=$(sh "$DIRECTORY_ROOT/rules.out/tests/09-prompt-contract.sh" "$DIRECTORY_ROOT" 2>&1); then
+if ! output=$(sh "$DIRECTORY_ROOT/common.in/tests/09-prompt-contract.sh" "$DIRECTORY_ROOT" 2>&1); then
     printf '%s\n' "$output" | sed 's/^/05-declaration: /' >&2
     fail 'a declared root file or directory was still refused'
 fi
@@ -72,7 +72,7 @@ fi
 sed -i 's/^## Project Structure$/## Project Structure (shared)/' \
     "$DIRECTORY_ROOT/prompts/10-project.md"
 git -C "$DIRECTORY_ROOT" add -A
-if output=$(sh "$DIRECTORY_ROOT/rules.out/tests/09-prompt-contract.sh" "$DIRECTORY_ROOT" 2>&1); then
+if output=$(sh "$DIRECTORY_ROOT/common.in/tests/09-prompt-contract.sh" "$DIRECTORY_ROOT" 2>&1); then
     fail 'a declaration was honoured after the section heading was renamed'
 fi
 printf '%s\n' "$output" | grep -qF 'root file is not permitted' \

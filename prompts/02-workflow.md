@@ -6,40 +6,40 @@ This workflow defines the execution sequence for tasks in this project.
 
 Always load the mandatory baseline in this order before executing a task:
 
-- `rules.out/prompts/01-contract.md`
-- `rules.out/prompts/02-workflow.md`
-- `rules.out/prompts/03-conventions.md`
-- `rules.out/prompts/common/01-universal-rules.md`
-- `rules.out/prompts/flavors/01-semantic-sort-naming.md`
+- `common.in/prompts/01-contract.md`
+- `common.in/prompts/02-workflow.md`
+- `common.in/prompts/03-conventions.md`
+- `common.in/prompts/common/01-universal-rules.md`
+- `common.in/prompts/flavors/01-semantic-sort-naming.md`
 
 Always-loaded context budget: 47104 bytes (46 KiB) — the entry point plus this baseline.
 
 After the baseline, load only the task-relevant files:
 
 - Load local project rule files (`prompts/[12][0-9]-*.md`) when present.
-- Load the feature files the task references (`prompts/features/*.md` or `rules.out/prompts/features/*.md`), and the feature files those depend on.
-- Load a language-specific flavor file from `rules.out/prompts/flavors/` only when the task targets that language.
-- Load one capability file from `rules.out/prompts/capabilities/artifacts/` or `rules.out/prompts/capabilities/execution/` only when the task touches that capability.
-- Load `rules.out/prompts/capabilities/execution/06-execution-boundary.md` whenever the task runs commands, inspects a host, or diagnoses a failure, because that file owns the rule that an observation made inside the boundary is evidence about the boundary first.
+- Load the feature files the task references (`prompts/features/*.md` or `common.in/prompts/features/*.md`), and the feature files those depend on.
+- Load a language-specific flavor file from `common.in/prompts/flavors/` only when the task targets that language.
+- Load one capability file from `common.in/prompts/capabilities/artifacts/` or `common.in/prompts/capabilities/execution/` only when the task touches that capability.
+- Load `common.in/prompts/capabilities/execution/06-execution-boundary.md` whenever the task runs commands, inspects a host, or diagnoses a failure, because that file owns the rule that an observation made inside the boundary is evidence about the boundary first.
 - Load `prompts/common/03-glossary.md` as a reference when a term's meaning decides the work; it defines terms and states no rule.
 - Load a tool rule file only when the task uses that tool.
-- Load one `rules.out/prompts/prose/*.md` file only when running that stage of the prose pipeline; the supervision prompt dispatches the stage agents.
+- Load one `common.in/prompts/prose/*.md` file only when running that stage of the prose pipeline; the supervision prompt dispatches the stage agents.
 - Load no other prompt files.
 
 Also:
 
 - Update `TODO.md` only when the task requests a TODO update or completes a TODO item (section 7).
-- A TODO item alone is not authorization; the requested work comes from the task (see `rules.out/prompts/01-contract.md` section 3).
-- The phrase `Execute the next TODO task` selects the first unchecked item in `TODO.md`. A one-line item is not an executable task: draft a conforming task from it, with every required section in `rules.out/prompts/how-to-write-tasks.md` section 1, and get it ratified before executing.
+- A TODO item alone is not authorization; the requested work comes from the task (see `common.in/prompts/01-contract.md` section 3).
+- The phrase `Execute the next TODO task` selects the first unchecked item in `TODO.md`. A one-line item is not an executable task: draft a conforming task from it, with every required section in `common.in/prompts/how-to-write-tasks.md` section 1, and get it ratified before executing.
 
 ## 2. Interpret the Task
 
-- Treat the task according to `rules.out/prompts/how-to-write-tasks.md`: description, output, context, files, verification, feature scope, and acceptance.
+- Treat the task according to `common.in/prompts/how-to-write-tasks.md`: description, output, context, files, verification, feature scope, and acceptance.
 - Execute only a conforming task; report a malformed one instead of guessing what it meant.
 - Determine the requested operations, target files, constraints, and output format.
 - Treat `TASK-DESCRIPTION` as the requested work.
 - Treat `TASK-OUTPUT` as the response representation.
-- Interpret `TASK-CONTEXT` by the delimiter rules in `rules.out/prompts/how-to-write-tasks.md` section 5.
+- Interpret `TASK-CONTEXT` by the delimiter rules in `common.in/prompts/how-to-write-tasks.md` section 5.
 - Treat `TASK-FILES` as scope information only; authorization is in `TASK-DESCRIPTION`.
 - For every file operation, resolve the exact path before implementation.
 - For a `create` operation, verify that the target path is authorized by the task or by an applicable workflow step.
@@ -52,13 +52,13 @@ Also:
 
 - Treat a referenced feature file as authoritative requirements for the current task.
 - Apply a feature file only when the task references it or a feature it depends on, transitively, requires.
-- Treat a task file as a detailed task description and apply its `TASK-DESCRIPTION`, `TASK-OUTPUT`, `TASK-CONTEXT`, and `TASK-FILES` sections according to `rules.out/prompts/how-to-write-tasks.md`.
+- Treat a task file as a detailed task description and apply its `TASK-DESCRIPTION`, `TASK-OUTPUT`, `TASK-CONTEXT`, and `TASK-FILES` sections according to `common.in/prompts/how-to-write-tasks.md`.
 - When a task conflicts with a referenced feature, report the conflict, state which of the two you believe is stale and why, and ask which governs, unless the task explicitly overrides the feature requirement.
 
 ## 3. Plan the Work
 
 - Plan before implementation: identify the applicable requirements, target files, required validation, and output order.
-- The plan's place in the response is governed by `rules.out/prompts/01-contract.md` section 4.
+- The plan's place in the response is governed by `common.in/prompts/01-contract.md` section 4.
 
 ## 3.1 Isolate Concurrent Work
 
@@ -79,7 +79,7 @@ When more than one writer may change the repository at the same time:
 - Tests for source code belong in `tests/`.
 - Tests for scripts belong in `tests/` and should validate the script behavior without placing generated output in source directories.
 - Prompt validation belongs in `tests/` when a prompt validation mechanism exists or the task requests prompt validation.
-- The prompt-contract test, `rules.out/tests/09-prompt-contract.sh`, is that mechanism: it validates the registry, references, numbering, task and feature sections, and episode structure.
+- The prompt-contract test, `common.in/tests/09-prompt-contract.sh`, is that mechanism: it validates the registry, references, numbering, task and feature sections, and episode structure.
 - The project's existing test runner is sufficient; create one only when the task requests it.
 
 ### 4.1 Test Tiers
@@ -96,11 +96,11 @@ Rules:
 - A live-state test belongs in `tests/` only when the repository lives in the target environment; otherwise it is run by an explicit mechanism outside `make test`.
 - A live-state test that could not check anything reports WARN or FAIL.
 - Use PASS/WARN/FAIL classification: WARN for environment-dependent conditions, FAIL for broken invariants.
-- A tool-gated test skips with the standard message `SKIP: missing tool: <tool>` (see `rules.out/tests/lib/test_helpers.sh`).
+- A tool-gated test skips with the standard message `SKIP: missing tool: <tool>` (see `common.in/tests/lib/test_helpers.sh`).
 
 ### 4.2 Test Organization
 
-- Number tests in reserved bands so lexical order is execution order; the bands are listed in `rules.out/tests/README.md`.
+- Number tests in reserved bands so lexical order is execution order; the bands are listed in `common.in/tests/README.md`.
 - Share helpers in `tests/lib/`, sourced by a test and never executed by the runner.
 - A test never touches the real system: sandbox `HOME` and XDG paths into a temporary directory, serve HTTP on `127.0.0.1`, and use no outside network.
 - Keep tests that change live state outside `make test`.
@@ -110,7 +110,7 @@ Rules:
 
 ## 5. Implement the Requested Scope
 
-- The scope rules are in `rules.out/prompts/common/01-universal-rules.md` (Scope Rules).
+- The scope rules are in `common.in/prompts/common/01-universal-rules.md` (Scope Rules).
 - Apply feature-specific requirements only when the feature is referenced by the task or by a directly referenced feature dependency.
 - Create a file only when the task requires it; a directory being available is not a reason.
 - Create one file per concept; create a companion file only when the task requests both.
@@ -127,7 +127,7 @@ Determine the verification applicable to the task (section 4.1), then perform it
 - If the applicable verification cannot be run, report that with the `VERIFICATION:` line instead of claiming completion.
 - If it fails, correct the failure within task scope and run it again.
 - If the failure cannot be corrected within task scope, stop, report the failure, and do not claim completion.
-- Report verification with the `VERIFICATION:` line defined in `rules.out/prompts/01-contract.md` section 5.
+- Report verification with the `VERIFICATION:` line defined in `common.in/prompts/01-contract.md` section 5.
 
 ## 7. Update Task Status
 
@@ -143,7 +143,7 @@ When automatic task commits are enabled:
 
 - When the task changed files and verification succeeds, commit the completed work with git.
 - Create one commit containing the task's files and any status update the task requires: `TODO.md`, or the status line of a referenced record. A status update rides with the change.
-- Use the commit-message conventions in `rules.out/prompts/03-conventions.md`.
+- Use the commit-message conventions in `common.in/prompts/03-conventions.md`.
 - Commit the task's files and status updates, and nothing generated or unrelated.
 - Test transcripts under `logs/` are verification artifacts; the commit excludes them unless the task explicitly requests one.
 - Skip this step when the task changed no files.
@@ -153,7 +153,7 @@ When automatic task commits are disabled, or the task says the human owns commit
 - Leave the changes in the working tree.
 - Report that verification succeeded and no commit was created.
 
-Outcome records follow `rules.out/records/README.md`.
+Outcome records follow `common.in/records/README.md`.
 
 ## 7.2 Definition of Done
 
@@ -171,11 +171,11 @@ Verification produces evidence; acceptance remains the human's decision (see `pr
 
 ## 8. Produce Output
 
-- Produce output per `rules.out/prompts/01-contract.md` sections 4 and 5; they own the response form.
+- Produce output per `common.in/prompts/01-contract.md` sections 4 and 5; they own the response form.
 
 ## 9. Apply Corrections
 
-- Apply the DELTA rules in `rules.out/prompts/01-contract.md` section 6.
+- Apply the DELTA rules in `common.in/prompts/01-contract.md` section 6.
 
 ## 10. Stability
 

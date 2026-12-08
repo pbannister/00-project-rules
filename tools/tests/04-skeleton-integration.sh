@@ -12,6 +12,10 @@ if [ ! -d "$SKELETON" ]; then
     echo "SKIP: skeleton not available at $SKELETON"
     exit 0
 fi
+if [ ! -d "$SKELETON/common.in" ]; then
+    echo "SKIP: skeleton not yet converted to common.in/"
+    exit 0
+fi
 
 fail() {
     echo "04-skeleton-integration: $1" >&2
@@ -22,9 +26,9 @@ DIRECTORY_TEST=$(mktemp -d)
 trap 'rm -rf "$DIRECTORY_TEST"' EXIT HUP INT TERM
 
 cp -R "$SKELETON/." "$DIRECTORY_TEST/"
-rm -rf "$DIRECTORY_TEST/.git" "$DIRECTORY_TEST/rules.out"
-mkdir -p "$DIRECTORY_TEST/rules.out"
-: > "$DIRECTORY_TEST/rules.out/.gitkeep"
+rm -rf "$DIRECTORY_TEST/.git" "$DIRECTORY_TEST/common.in"
+mkdir -p "$DIRECTORY_TEST/common.in"
+: > "$DIRECTORY_TEST/common.in/.gitkeep"
 
 version=$(tr -d '[:space:]' < "$RULES_ROOT/VERSION")
 pinned_version=$(sed -n 's/^version = //p' "$DIRECTORY_TEST/rules.lock" 2>/dev/null | head -n 1 | tr -d '[:space:]')
@@ -52,17 +56,17 @@ if [ "$pinned_version" = "$version" ]; then
 fi
 rm -f "$DIRECTORY_TEST/rules.lock.before"
 
-sh "$DIRECTORY_TEST/rules.out/scripts/rules-check.sh" "$DIRECTORY_TEST" >/dev/null \
-    || fail 'the skeleton with imported rules.out failed rules-check'
+sh "$DIRECTORY_TEST/common.in/scripts/rules-check.sh" "$DIRECTORY_TEST" >/dev/null \
+    || fail 'the skeleton with imported common.in failed rules-check'
 
-if output=$(cd "$DIRECTORY_TEST" && sh rules.out/tests/09-prompt-contract.sh 2>&1); then
+if output=$(cd "$DIRECTORY_TEST" && sh common.in/tests/09-prompt-contract.sh 2>&1); then
     :
 else
     printf '%s\n' "$output" | sed 's/^/04-skeleton-integration: /' >&2
     fail 'the shared validator rejected 00-project-skeleton with this bundle imported'
 fi
 
-if output=$(cd "$DIRECTORY_TEST" && sh rules.out/tests/13-corpus-coverage.sh 2>&1); then
+if output=$(cd "$DIRECTORY_TEST" && sh common.in/tests/13-corpus-coverage.sh 2>&1); then
     :
 else
     printf '%s\n' "$output" | sed 's/^/04-skeleton-integration: /' >&2

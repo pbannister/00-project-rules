@@ -43,18 +43,18 @@ done
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if [ -n "$project_arg" ]; then
     PROJECT_ROOT=$(CDPATH= cd -- "$project_arg" && pwd)
-elif [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'rules.out' ]; then
+elif [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'common.in' ]; then
     PROJECT_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/../.." && pwd)
 else
     PROJECT_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
 fi
 
-if [ -f "$PROJECT_ROOT/rules.out/tests/09-prompt-contract.sh" ]; then
-    SCRIPT_VALIDATOR="$PROJECT_ROOT/rules.out/tests/09-prompt-contract.sh"
+if [ -f "$PROJECT_ROOT/common.in/tests/09-prompt-contract.sh" ]; then
+    SCRIPT_VALIDATOR="$PROJECT_ROOT/common.in/tests/09-prompt-contract.sh"
 elif [ -f "$PROJECT_ROOT/tests/09-prompt-contract.sh" ]; then
     SCRIPT_VALIDATOR="$PROJECT_ROOT/tests/09-prompt-contract.sh"
 else
-    echo "rules-conform: no rules.out/tests/09-prompt-contract.sh in $PROJECT_ROOT" >&2
+    echo "rules-conform: no common.in/tests/09-prompt-contract.sh in $PROJECT_ROOT" >&2
     echo 'rules-conform: import the shared rules bundle first (sh scripts/rules-import.sh)' >&2
     exit 2
 fi
@@ -107,15 +107,15 @@ for line in raw:
 CATEGORIES = (
     ("entry point",
      r"^AGENTS\.md (is missing|does not )",
-     "write AGENTS.md: it points at rules.out/prompts/01-contract.md, rules.out/prompts/02-workflow.md, "
-     "rules.out/prompts/03-conventions.md and rules.out/prompts/how-to-write-tasks.md, and names `make test`"),
+     "write AGENTS.md: it points at common.in/prompts/01-contract.md, common.in/prompts/02-workflow.md, "
+     "common.in/prompts/03-conventions.md and common.in/prompts/how-to-write-tasks.md, and names `make test`"),
     ("structure declaration",
      r"(root file|top-level directory|tool directory) is not permitted",
      "declare the path in `## Project Structure` in prompts/10-project.md "
      "(a directory takes a trailing slash)"),
     ("shared registry",
      r"not in the contract section 2 registry|contract section 2 \(authoritative rules\) not found",
-     "a local rule file belongs at prompts/1x-...; anything under rules.out/prompts/common, "
+     "a local rule file belongs at prompts/1x-...; anything under common.in/prompts/common, "
      "flavors or capabilities is shared and cannot be local"),
     ("single home",
      r"rule family .*duplicated|duplicate requirement identifier",

@@ -12,8 +12,8 @@ if [ ! -d "$SKELETON" ]; then
     echo "SKIP: skeleton not available at $SKELETON"
     exit 0
 fi
-if ! grep -q '^sha256 = ' "$SKELETON/rules.lock" 2>/dev/null; then
-    echo "SKIP: skeleton not yet converted to bundle model"
+if ! grep -q '^sha256 = ' "$SKELETON/rules.lock" 2>/dev/null || [ ! -d "$SKELETON/common.in" ]; then
+    echo "SKIP: skeleton not yet converted to common.in/"
     exit 0
 fi
 

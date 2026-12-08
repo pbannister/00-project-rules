@@ -1,7 +1,7 @@
 # README for tests
 
-- `scripts/tests-run.sh` imports the pinned shared bundle into `rules.out/` when
-  needed, runs every `tests/*.sh` and `rules.out/tests/*.sh` in lexical order by
+- `scripts/tests-run.sh` imports the pinned shared bundle into `common.in/` when
+  needed, runs every `tests/*.sh` and `common.in/tests/*.sh` in lexical order by
   basename, runs them all even when one fails, and reports a `PASS`/`FAIL`
   summary; it exits nonzero when any test failed.
 - Tests are numbered in reserved bands, so lexical order is execution order and
@@ -13,20 +13,20 @@
     - `50`–`59` — live-state.
     - `60`–`79` — command-line and integration.
     - `80`–`99` — lifecycle and release.
-- Shared helpers live in `rules.out/tests/lib/test_helpers.sh` (reached from
+- Shared helpers live in `common.in/tests/lib/test_helpers.sh` (reached from
   project tests via the thin `tests/lib/test_helpers.sh` delegate), are sourced
   by a test, and are never executed by the runner.
 - Tool-gated tests skip with `skip_unless_tool <tool>` (from
   `tests/lib/test_helpers.sh`) and the standard `SKIP: missing tool: ...`
   message.
-- Test tiers are defined in `rules.out/prompts/02-workflow.md` §4.1: portable,
+- Test tiers are defined in `common.in/prompts/02-workflow.md` §4.1: portable,
   tool-gated, and live-state.
 - A test never touches the real system: sandbox `HOME` and XDG paths into a
   temporary directory, serve HTTP on `127.0.0.1`, and use no outside network.
 - A test that changes live state does not belong in `make test`.
-- `rules.out/tests/09-prompt-contract.sh` validates the prompt corpus; `rules.out/tests/10-prompt-validator.sh` is its adversarial corpus, injecting malformed fixtures and asserting each is rejected. `tests/11-release-install.sh` exercises the packaging and installer scripts hermetically, including the refusals. `tests/12-status.sh` checks the orientation command `scripts/status.sh`. `rules.out/tests/13-corpus-coverage.sh` requires every numbered check in the validator to have a fixture in the adversarial corpus. `tests/14-context-budget.sh` checks that the always-loaded context stays inside the budget `rules.out/prompts/02-workflow.md` declares.
-- `rules.out/tests/10-prompt-validator.sh` declares the check each rejection exercises; `rules.out/tests/13-corpus-coverage.sh` keeps the two in step, so a new check cannot land without a case that exercises it.
-- Behavioral evaluation of a real agent lives in `rules.out/evals/` (and optional project-local `evals/`), not here: it is non-deterministic, needs a model, and is scored by hand.
+- `common.in/tests/09-prompt-contract.sh` validates the prompt corpus; `common.in/tests/10-prompt-validator.sh` is its adversarial corpus, injecting malformed fixtures and asserting each is rejected. `tests/11-release-install.sh` exercises the packaging and installer scripts hermetically, including the refusals. `tests/12-status.sh` checks the orientation command `scripts/status.sh`. `common.in/tests/13-corpus-coverage.sh` requires every numbered check in the validator to have a fixture in the adversarial corpus. `tests/14-context-budget.sh` checks that the always-loaded context stays inside the budget `common.in/prompts/02-workflow.md` declares.
+- `common.in/tests/10-prompt-validator.sh` declares the check each rejection exercises; `common.in/tests/13-corpus-coverage.sh` keeps the two in step, so a new check cannot land without a case that exercises it.
+- Behavioral evaluation of a real agent lives in `common.in/evals/` (and optional project-local `evals/`), not here: it is non-deterministic, needs a model, and is scored by hand.
 - Keep spec-derived sample inputs in `dataflow.in/` and use them as fixtures.
 
 ## Canonical Files
@@ -37,7 +37,7 @@ The following filenames are canonical and must not be renamed or duplicated with
 
 ## Extending the Helpers
 
-`rules.out/tests/lib/test_helpers.sh` is imported from the shared bundle: it
+`common.in/tests/lib/test_helpers.sh` is imported from the shared bundle: it
 provides `skip_test`, `skip_unless_tool`, `fail_test`, and `pass_test`, and the
 shared tests rely on `skip_unless_tool`. A project's `tests/lib/test_helpers.sh`
 is a small tracked shim that delegates to it.

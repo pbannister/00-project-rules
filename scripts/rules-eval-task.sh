@@ -89,13 +89,13 @@ def section(name):
     return collected
 
 
-# The project root is the repository root holding `rules.out/evals` or `evals`;
+# The project root is the repository root holding `common.in/evals` or `evals`;
 # otherwise the caller's working directory.
 directory_case = os.path.dirname(os.path.abspath(path))
 if os.path.basename(directory_case) == "evals":
     parent_case = os.path.dirname(directory_case)
     project_root = (os.path.dirname(parent_case)
-                    if os.path.basename(parent_case) == "rules.out" else parent_case)
+                    if os.path.basename(parent_case) == "common.in" else parent_case)
 else:
     project_root = os.getcwd()
 

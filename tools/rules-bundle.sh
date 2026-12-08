@@ -158,7 +158,7 @@ Impact: \`$impact\`
 
 | File | Purpose |
 | --- | --- |
-| \`$NAME_ASSET\` | Versioned shared-rules bundle unpacked into \`rules.out/\` |
+| \`$NAME_ASSET\` | Versioned shared-rules bundle unpacked into \`common.in/\` |
 | \`SHA256SUMS\` | SHA-256 digest of \`$NAME_ASSET\` |
 | \`MANIFEST.sha256\` | Per-file SHA-256 manifest inside the bundle |
 | \`VERSION\` | Released version identifier |
@@ -173,7 +173,7 @@ sha256 = $digest_tarball
 manifest_sha256 = $(hash_file "$DIRECTORY_OUTPUT/MANIFEST.sha256")
 \`\`\`
 
-Run \`sh scripts/rules-import.sh\` (invoked automatically by \`make test\`) to fetch, verify, and unpack into \`rules.out/\`.
+Run \`sh scripts/rules-import.sh\` (invoked automatically by \`make test\`) to fetch, verify, and unpack into \`common.in/\`.
 
 ## Verifying the Download
 

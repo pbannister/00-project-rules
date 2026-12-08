@@ -1,6 +1,6 @@
 # Generated Data Products
 
-Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `rules.out/prompts/03-conventions.md`).
+Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `common.in/prompts/03-conventions.md`).
 
 A project that generates data (not only documents) follows the same
 single-source rule, with a machine-readable contract:

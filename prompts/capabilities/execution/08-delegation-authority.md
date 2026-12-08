@@ -1,6 +1,6 @@
 # Delegation Authority
 
-Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `rules.out/prompts/03-conventions.md`).
+Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `common.in/prompts/03-conventions.md`).
 
 Decoupling the brain from the hands allows many brains and many hands: several harnesses, each reaching several execution environments.
 Isolation is not authority. A worktree separates writers; it does not decide what a delegated agent may do.
@@ -23,6 +23,6 @@ Isolation is not authority. A worktree separates writers; it does not decide wha
 
 - A hand is an execution environment reached by a tool call; a brain may be given a hand that another brain provisioned.
 - Passing a hand passes a capability, not an identity: the receiving brain acts under its own authority.
-- A delegate inherits neither a credential nor a session (`rules.out/prompts/capabilities/execution/06-execution-boundary.md`, `rules.out/prompts/capabilities/execution/07-session-log.md`).
-- Concurrent writers still isolate per `rules.out/prompts/02-workflow.md` section 3.1; delegation does not relax it.
+- A delegate inherits neither a credential nor a session (`common.in/prompts/capabilities/execution/06-execution-boundary.md`, `common.in/prompts/capabilities/execution/07-session-log.md`).
+- Concurrent writers still isolate per `common.in/prompts/02-workflow.md` section 3.1; delegation does not relax it.
 - The parent owns the delegated work in the record; a delegate's verification does not discharge the parent's.

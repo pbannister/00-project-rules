@@ -46,8 +46,8 @@ Each project carries its own `prompts/common/03-glossary.md`.
 
 ## Verdict: an index, not a reorganization
 
-An adopter is a project that pins a versioned bundle in `rules.lock` and imports it into `rules.out/`.
-Importing unpacks the shared files under `rules.out/`, keeping `prompts/` solely for project-specific files.
+An adopter is a project that pins a versioned bundle in `rules.lock` and imports it into `common.in/`.
+Importing unpacks the shared files under `common.in/`, keeping `prompts/` solely for project-specific files.
 
 - The contract is multi-object by design (governance, work, paths, output, safety); splitting it by object would fragment the authority the contract exists to establish.
 - The authoritative-file rule makes one file the owner of a precedence class.

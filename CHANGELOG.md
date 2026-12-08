@@ -10,6 +10,26 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-08.2] - 2026-12-08
+
+Impact: breaking — a correction to v2026-12-08.1: the non-version-controlled
+directory for imported common rules is named `common.in/` instead of
+`rules.out/`, reflecting that the bundle is an imported input rather than
+generated project output.
+
+### Changed
+
+- `prompts/`, `evals/`, `records/README.md`, `scripts/`, `tests/`, and `tools/`:
+  replace `rules.out/` with `common.in/` across all path references, contract
+  section 7 required and protected directory lists, importers, and validators.
+- `tools/rules-pin.sh`: clean up any retired `rules.out/` directory and
+  `.gitignore` entries when upgrading from `v2026-12-08.1`.
+
+Covered by: `tools/tests/01-bundle-import.sh`, `tools/tests/02-integrity.sh`,
+`tools/tests/03-overlay.sh`, `tools/tests/04-skeleton-integration.sh`,
+`tools/tests/07-eval-task.sh`, `tools/tests/09-prose-prompts.sh`, and
+`tests/10-prompt-validator.sh` (check 12).
+
 ## [2026-12-08.1] - 2026-12-08
 
 Impact: breaking — projects now import versioned shared-rules bundles into

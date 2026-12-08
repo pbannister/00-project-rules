@@ -18,7 +18,7 @@
 set -eu
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'rules.out' ]; then
+if [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'common.in' ]; then
     REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/../.." && pwd)
 else
     REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
@@ -63,9 +63,9 @@ reset() {
         (cd "$REPOSITORY_ROOT" && git ls-files -z \
             | tar --null -T - --ignore-failed-read -cf -) \
             | (cd "$DIRECTORY_ROOT" && tar -xf -)
-        if [ -d "$REPOSITORY_ROOT/rules.out" ]; then
-            mkdir -p "$DIRECTORY_ROOT/rules.out"
-            cp -R "$REPOSITORY_ROOT/rules.out/." "$DIRECTORY_ROOT/rules.out/"
+        if [ -d "$REPOSITORY_ROOT/common.in" ]; then
+            mkdir -p "$DIRECTORY_ROOT/common.in"
+            cp -R "$REPOSITORY_ROOT/common.in/." "$DIRECTORY_ROOT/common.in/"
         fi
     fi
     # The adversarial cases mutate a feature and a task with known shape. Using
@@ -130,11 +130,11 @@ FIXTURE_TASK
 }
 
 FILE_TASK="$DIRECTORY_ROOT/prompts/tasks/89-site-build-implement.md"
-FILE_WORKFLOW="$DIRECTORY_ROOT/rules.out/prompts/02-workflow.md"
-FILE_CONTRACT="$DIRECTORY_ROOT/rules.out/prompts/01-contract.md"
+FILE_WORKFLOW="$DIRECTORY_ROOT/common.in/prompts/02-workflow.md"
+FILE_CONTRACT="$DIRECTORY_ROOT/common.in/prompts/01-contract.md"
 FILE_FEATURE="$DIRECTORY_ROOT/prompts/features/89-site-build.md"
-FILE_FEATURE_02="$DIRECTORY_ROOT/rules.out/prompts/features/02-project-pages.md"
-FILE_EPISODE="$DIRECTORY_ROOT/rules.out/prompts/episodes/01-episode-template.md"
+FILE_FEATURE_02="$DIRECTORY_ROOT/common.in/prompts/features/02-project-pages.md"
+FILE_EPISODE="$DIRECTORY_ROOT/common.in/prompts/episodes/01-episode-template.md"
 
 count_case=0
 count_accept=0
@@ -257,14 +257,14 @@ expect_reject 10 'feature referenced but no TASK-FEATURES' 'references a feature
 reset; sed -i '/^## TASK-ACCEPTANCE$/d; /^- `FIXTURE-R/d' "$FILE_TASK"
 expect_reject 10 'TASK-FEATURES without TASK-ACCEPTANCE' 'has TASK-FEATURES but no TASK-ACCEPTANCE'
 
-reset; sed -i 's#`prompts/features/89-site-build.md`#`rules.out/prompts/03-conventions.md`#' "$FILE_TASK"
+reset; sed -i 's#`prompts/features/89-site-build.md`#`common.in/prompts/03-conventions.md`#' "$FILE_TASK"
 expect_reject 10 'TASK-FEATURES lists a non-feature' 'TASK-FEATURES must list feature files'
 
 reset; sed -i 's#`prompts/features/89-site-build.md`#`prompts/features/99-missing.md`#' "$FILE_TASK"
 expect_reject 10 'TASK-FEATURES lists a missing feature' 'TASK-FEATURES names a missing feature'
 
 # --- checks 1, 2, 3, 8, 11: corpus and registry ---
-reset; sed -i 's#| `rules.out/prompts/how-to-write-research.md` |#| `rules.out/prompts/99-missing.md` |#' "$FILE_CONTRACT"
+reset; sed -i 's#| `common.in/prompts/how-to-write-research.md` |#| `common.in/prompts/99-missing.md` |#' "$FILE_CONTRACT"
 expect_reject 1 'registry path that does not exist' 'registry path does not exist'
 
 reset; printf '%s\n' 'See `prompts/does-not-exist.md`.' >> "$FILE_WORKFLOW"
@@ -280,7 +280,7 @@ expect_reject 8 'unregistered universal rule file' 'not in the contract section 
 reset; printf '%s\n' '- Change only what the task requires.' >> "$FILE_WORKFLOW"
 expect_reject 11 'duplicated authoritative rule' 'duplicated in'
 
-reset; sed -i '/Change only what the task requires/d' "$DIRECTORY_ROOT/rules.out/prompts/common/01-universal-rules.md"
+reset; sed -i '/Change only what the task requires/d' "$DIRECTORY_ROOT/common.in/prompts/common/01-universal-rules.md"
 expect_reject 11 'a rule-family marker removed from its owner' 'marker not found in'
 
 # --- checks 6, 6.1: features, episodes ---
@@ -327,9 +327,9 @@ reset; rm "$DIRECTORY_ROOT/AGENTS.md"
 expect_reject 9.1 'missing agent entry point' 'AGENTS.md is missing'
 
 reset; printf '# Agent Entry Point\n\nRun `make test`.\n' > "$DIRECTORY_ROOT/AGENTS.md"
-expect_reject 9.1 'agent entry point without pointers' 'AGENTS.md does not point at rules.out/prompts/01-contract.md'
+expect_reject 9.1 'agent entry point without pointers' 'AGENTS.md does not point at common.in/prompts/01-contract.md'
 
-reset; printf '# Agent Entry Point\n\n- `rules.out/prompts/01-contract.md`\n- `rules.out/prompts/02-workflow.md`\n- `rules.out/prompts/03-conventions.md`\n- `rules.out/prompts/how-to-write-tasks.md`\n' > "$DIRECTORY_ROOT/AGENTS.md"
+reset; printf '# Agent Entry Point\n\n- `common.in/prompts/01-contract.md`\n- `common.in/prompts/02-workflow.md`\n- `common.in/prompts/03-conventions.md`\n- `common.in/prompts/how-to-write-tasks.md`\n' > "$DIRECTORY_ROOT/AGENTS.md"
 expect_reject 9.1 'entry point that omits the check command' 'does not name the `make test` command'
 
 reset; printf '%s\n' '- Change only what the task requires.' >> "$DIRECTORY_ROOT/AGENTS.md"
@@ -351,11 +351,11 @@ expect_reject 12 'a task authorizing generated output' 'authorizes a protected p
 reset; sed -i 's#`scripts/site-build.sh`#`tests.out/03-leak-gate/page.html`#' "$FILE_TASK"
 expect_reject 12 'a task authorizing the test working directory' 'authorizes a protected path'
 
-reset; sed -i 's#`scripts/site-build.sh`#`rules.out/prompts/01-contract.md`#' "$FILE_TASK"
+reset; sed -i 's#`scripts/site-build.sh`#`common.in/prompts/01-contract.md`#' "$FILE_TASK"
 expect_reject 12 'a task authorizing an imported shared rule' 'authorizes a protected path'
 
 # --- check 13: capability registry ---
-reset; sed -i '\#^    - `execution/06-execution-boundary.md`$#d' "$DIRECTORY_ROOT/rules.out/prompts/03-conventions.md"
+reset; sed -i '\#^    - `execution/06-execution-boundary.md`$#d' "$DIRECTORY_ROOT/common.in/prompts/03-conventions.md"
 expect_reject 13 'capability convention missing from Applicability' 'not listed in the Applicability section'
 
 # --- check 14: undeclared top-level directories ---
@@ -369,7 +369,7 @@ expect_reject 14 'a third-party checkout inside the working tree' 'top-level dir
 # The dependency is added here rather than assumed, because the shared feature no
 # longer names a project-specific one.
 reset; sed -i '/^## Dependencies$/a - `89-site-build.md`' "$FILE_FEATURE_02"
-sed -i 's#`prompts/features/89-site-build.md`#`rules.out/prompts/features/02-project-pages.md`#' "$FILE_TASK"
+sed -i 's#`prompts/features/89-site-build.md`#`common.in/prompts/features/02-project-pages.md`#' "$FILE_TASK"
 expect_accept 'acceptance reachable through a feature dependency'
 
 reset; cat > "$DIRECTORY_ROOT/prompts/features/90-eval-sample.md" <<'EOF'

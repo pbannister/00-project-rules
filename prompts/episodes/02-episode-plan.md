@@ -4,7 +4,7 @@ This document is a seed list of suggested episodes.
 It is a plan, not a queue: episodes are dispatched by copying
 `01-episode-template.md` into `prompts/episodes/` at the next free number and filling in
 `EPISODE-TASKS` and `EPISODE-OUTPUT` at dispatch time (see
-`rules.out/prompts/how-to-write-episodes.md` §7).
+`common.in/prompts/how-to-write-episodes.md` §7).
 
 Rules the plan follows:
 

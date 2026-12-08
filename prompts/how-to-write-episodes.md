@@ -3,7 +3,7 @@
 This document defines how a human must write episodes for the LLM.
 * An episode is a bounded unit of strongly related work with one goal and one acceptance.
 * An episode groups what would otherwise be several small items into a single work order.
-* Apply naming rules from `rules.out/prompts/flavors/01-semantic-sort-naming.md`.
+* Apply naming rules from `common.in/prompts/flavors/01-semantic-sort-naming.md`.
 
 ## 1. Episode Purpose
 
@@ -36,7 +36,7 @@ Every episode must contain these sections in order:
 ## 4. Dispatching an Episode
 
 - Dispatch an episode file as the task for the LLM.
-- The EPISODE-GOAL section is the requested work, equivalent to TASK-DESCRIPTION in `rules.out/prompts/how-to-write-tasks.md`.
+- The EPISODE-GOAL section is the requested work, equivalent to TASK-DESCRIPTION in `common.in/prompts/how-to-write-tasks.md`.
 - The EPISODE-ACCEPTANCE and EPISODE-RISKS sections are constraints the model must verify.
 - The EPISODE-TASKS section is the execution plan.
 - An episode authorizes only the operations in its dispatched task definition. EPISODE-GOAL and EPISODE-ACCEPTANCE establish intent and acceptance; they do not authorize additional file operations.
@@ -93,4 +93,4 @@ Every episode must contain these sections in order:
 
 ## 12. Human Override
 
-- The override rules are in `rules.out/prompts/01-contract.md` section 10.
+- The override rules are in `common.in/prompts/01-contract.md` section 10.

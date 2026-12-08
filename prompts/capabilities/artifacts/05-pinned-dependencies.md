@@ -1,6 +1,6 @@
 # Pinned Dependencies
 
-Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `rules.out/prompts/03-conventions.md`).
+Applies only when the project uses this capability; load it only for a task that touches it (see the Applicability section of `common.in/prompts/03-conventions.md`).
 
 - Pin a vendored or forked dependency to a release tag, never a branch: a
   branch pin cannot be rebased against a fixed base.

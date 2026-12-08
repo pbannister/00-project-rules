@@ -2,7 +2,7 @@
 #	Makefile for 00-project-rules.
 #
 #	This repository owns the shared rules that every project imports into
-#	rules.out/. The commands that matter:
+#	common.in/. The commands that matter:
 #
 #		test:     run this repository's suite, including bundle packaging,
 #		          HTTP/cache import, and end-to-end integration against

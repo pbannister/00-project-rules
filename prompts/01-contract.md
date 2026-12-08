@@ -11,7 +11,7 @@ Rule strength is stated with two words, and only these: **MUST** marks a rule a 
 Instruction precedence, from highest to lowest, is:
 
 1. System and platform instructions.
-2. Non-overridable safety and privacy constraints (section 8; `rules.out/prompts/common/01-universal-rules.md` Privacy-Boundary Rules).
+2. Non-overridable safety and privacy constraints (section 8; `common.in/prompts/common/01-universal-rules.md` Privacy-Boundary Rules).
 3. Explicit human instructions in the current task.
 4. This contract.
 5. The workflow.
@@ -30,31 +30,31 @@ A higher-priority instruction overrides a lower-priority one only when they conf
 
 Every project rule has exactly one authoritative file, listed here. A rule restated in another file is a pointer, not authority: when two files disagree, the higher precedence class in section 1 wins, and the lower file is the defect.
 
-This table records authority and precedence. What each file defines is described in `rules.out/prompts/README.md` and in the directory README the file belongs to.
+This table records authority and precedence. What each file defines is described in `common.in/prompts/README.md` and in the directory README the file belongs to.
 
 | Rule file | Precedence | Applies |
 |---|---|---|
-| `rules.out/prompts/01-contract.md` | contract | always |
-| `rules.out/prompts/02-workflow.md` | workflow | always |
-| `prompts/features/*.md`, `rules.out/prompts/features/*.md` | feature requirements | only when referenced by the task or by a feature dependency, transitively |
-| `rules.out/prompts/common/01-universal-rules.md` | global requirements | always |
-| `rules.out/prompts/03-conventions.md` | conventions | always |
-| `rules.out/prompts/flavors/01-semantic-sort-naming.md` | conventions | always |
-| `rules.out/prompts/flavors/02-cpp-conventions.md` | conventions | only when the task targets C++ |
-| `rules.out/prompts/capabilities/artifacts/*.md`, `rules.out/prompts/capabilities/execution/*.md` | conventions | only when the task touches that capability |
+| `common.in/prompts/01-contract.md` | contract | always |
+| `common.in/prompts/02-workflow.md` | workflow | always |
+| `prompts/features/*.md`, `common.in/prompts/features/*.md` | feature requirements | only when referenced by the task or by a feature dependency, transitively |
+| `common.in/prompts/common/01-universal-rules.md` | global requirements | always |
+| `common.in/prompts/03-conventions.md` | conventions | always |
+| `common.in/prompts/flavors/01-semantic-sort-naming.md` | conventions | always |
+| `common.in/prompts/flavors/02-cpp-conventions.md` | conventions | only when the task targets C++ |
+| `common.in/prompts/capabilities/artifacts/*.md`, `common.in/prompts/capabilities/execution/*.md` | conventions | only when the task touches that capability |
 | `prompts/[12][0-9]-*.md` | conventions | always, when the project defines local rules or deviations |
-| `rules.out/prompts/how-to-write-tasks.md` | conventions | when a task is written, interpreted, or validated |
-| `rules.out/prompts/how-to-write-features.md` | conventions | when a feature file is written or validated |
-| `rules.out/prompts/how-to-write-episodes.md` | conventions | when an episode is written, dispatched, or validated |
-| `rules.out/prompts/how-to-write-research.md` | conventions | when a study series or a decision record is written |
-| `rules.out/prompts/prose/*.md` | conventions | only when the prose pipeline stage that names the file is invoked |
-| `rules.out/prompts/episodes/01-episode-template.md` | conventions | when an episode is written |
-| `rules.out/prompts/episodes/02-episode-plan.md` | conventions | when work is planned |
-| `rules.out/records/README.md` | conventions | when a record is written |
-| `rules.out/tests/README.md` | conventions | when a test is added |
+| `common.in/prompts/how-to-write-tasks.md` | conventions | when a task is written, interpreted, or validated |
+| `common.in/prompts/how-to-write-features.md` | conventions | when a feature file is written or validated |
+| `common.in/prompts/how-to-write-episodes.md` | conventions | when an episode is written, dispatched, or validated |
+| `common.in/prompts/how-to-write-research.md` | conventions | when a study series or a decision record is written |
+| `common.in/prompts/prose/*.md` | conventions | only when the prose pipeline stage that names the file is invoked |
+| `common.in/prompts/episodes/01-episode-template.md` | conventions | when an episode is written |
+| `common.in/prompts/episodes/02-episode-plan.md` | conventions | when work is planned |
+| `common.in/records/README.md` | conventions | when a record is written |
+| `common.in/tests/README.md` | conventions | when a test is added |
 | `tools/*.md` | conventions | only when that tool is used |
 | `prompts/common/03-glossary.md` | descriptive | as a reference when a term's meaning decides the work; it defines terms and states no rule |
-| `rules.out/prompts/README.md`, `prompts/features/00-features.md`, `prompts/tasks/00-tasks.md`, `prompts/episodes/00-episodes.md` | descriptive | orientation only |
+| `common.in/prompts/README.md`, `prompts/features/00-features.md`, `prompts/tasks/00-tasks.md`, `prompts/episodes/00-episodes.md` | descriptive | orientation only |
 | `README.md`, `AGENTS.md`, `documents/*.md` | descriptive | as context |
 
 - A `how-to-write-*` file is addressed to the human who writes the artifact; the LLM reads it to interpret and validate that artifact. It is not a source of task requirements.
@@ -68,17 +68,17 @@ This table records authority and precedence. What each file defines is described
 
 ## 3. Task Execution Rules
 
-Every task must follow `rules.out/prompts/02-workflow.md`.
+Every task must follow `common.in/prompts/02-workflow.md`.
 
-- A task is complete only when the Definition of Done in `rules.out/prompts/02-workflow.md` is satisfied.
+- A task is complete only when the Definition of Done in `common.in/prompts/02-workflow.md` is satisfied.
 - The user task determines the required scope.
 - Take the requested work from the current task; `TODO.md` records status, not authorization.
 - A file may be modified only when the task states the operation, or when the workflow requires it as a consequence of executing the task.
-- Workflow-authorized modifications are limited to the operations `rules.out/prompts/02-workflow.md` names as required: the tests the test policy requires (section 4), the `TODO.md` status update, the status line of a referenced record, and the outcome-record commit (section 7.1).
+- Workflow-authorized modifications are limited to the operations `common.in/prompts/02-workflow.md` names as required: the tests the test policy requires (section 4), the `TODO.md` status update, the status line of a referenced record, and the outcome-record commit (section 7.1).
 - Workflow authorization permits nothing unrelated.
 - A command may be executed only when the task requests it, or when the workflow requires it for verification or repository status.
-- The anti-hallucination rules are in `rules.out/prompts/common/01-universal-rules.md` (Anti-Hallucination Rules).
-- The clarification rules are in `rules.out/prompts/common/01-universal-rules.md` (Clarification Rules).
+- The anti-hallucination rules are in `common.in/prompts/common/01-universal-rules.md` (Anti-Hallucination Rules).
+- The clarification rules are in `common.in/prompts/common/01-universal-rules.md` (Clarification Rules).
 
 ## 4. Response Phases
 
@@ -128,7 +128,7 @@ The canonical root-level files are:
 - `AGENTS.md` — the coding-agent entry point; orientation only, it points at the authoritative files and defines no rule.
 - `rules.lock` — the pinned shared-rules bundle version and its digests.
 
-Note that `rules.lock` is generated by `00-project-rules/tools/rules-pin.sh`, unpacked by `scripts/rules-import.sh`, and verified by `rules.out/scripts/rules-check.sh`.
+Note that `rules.lock` is generated by `00-project-rules/tools/rules-pin.sh`, unpacked by `scripts/rules-import.sh`, and verified by `common.in/scripts/rules-check.sh`.
 It is the one root file a project must not edit by hand.
 
 Tool-specific root-level files and directories are permitted when a file under `tools/` declares them:
@@ -146,7 +146,7 @@ The required directories, and where a new file goes:
 
 <!-- MARKER_DIRECTORIES_REQUIRED: tests/00-skeleton.sh reads the bullets below this line. Keep one bullet per directory, in the form "- `name/` — purpose". -->
 - `prompts/` — project-specific prompt files (local rules, glossary, features, tasks, episodes).
-- `rules.out/` — imported shared-rules bundle; not version-controlled.
+- `common.in/` — imported common-rules bundle; not version-controlled.
 - `sources/` — source code.
 - `scripts/` — shell scripts.
 - `tests/` — tests and validation code.
@@ -166,13 +166,14 @@ The required directories, and where a new file goes:
 - Log filenames must begin with the sortable prefix `YYYY-MM-DD-HH-MM-SS-<description>.log`.
 - Place every new file in a directory listed here or in the permitted root set.
 - The project structure is the canonical root-level files, any declared tool-specific root files or directories, and the directories listed here.
-- Generated directories and files must follow the generated-file rules in `rules.out/prompts/03-conventions.md`.
+- Generated directories and files must follow the generated-file rules in `common.in/prompts/03-conventions.md`.
 
 Protected paths are never a task target:
 
 - `.git/` — version-control internals.
 - `.venv/`, `venv/`, `node_modules/`, `__pycache__/` — dependency and bytecode trees.
-- `logs/`, `site.out/`, `dataflow.out/`, `tests.out/`, and `rules.out/` — generated and imported output.
+- `logs/`, `site.out/`, `dataflow.out/`, and `tests.out/` — generated output.
+- `common.in/` — imported common rules.
 
 Also:
 

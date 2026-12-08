@@ -1,9 +1,9 @@
 #!/bin/sh
 #
-# Integrity: a project whose rules.out/ or rules.lock drifts is refused.
+# Integrity: a project whose common.in/ or rules.lock drifts is refused.
 #
-# Covers: an edited file in rules.out/, a deleted file in rules.out/, a file in
-# rules.out/ tracked in git, a missing rules.lock, a legacy un-converted
+# Covers: an edited file in common.in/, a deleted file in common.in/, a file in
+# common.in/ tracked in git, a missing rules.lock, a legacy un-converted
 # rules.lock, and clean restoration via rules-import.sh --force.
 set -eu
 
@@ -37,7 +37,7 @@ FILE_BUNDLE="$DIRECTORY_BUNDLE/project-rules-v$version.tar.gz"
 new_project() {
     directory="$DIRECTORY_TEST/$1"
     mkdir -p "$directory"
-    printf 'rules.out/*\n!rules.out/.gitkeep\n' > "$directory/.gitignore"
+    printf 'common.in/*\n!common.in/.gitkeep\n' > "$directory/.gitignore"
     sh "$RULES_ROOT/tools/rules-pin.sh" "$directory" --bundle "$FILE_BUNDLE" >/dev/null 2>&1 \
         || fail 'rules-pin failed while building fixture'
     printf '%s\n' "$directory"
@@ -49,15 +49,15 @@ DIRECTORY_C="$DIRECTORY_TEST/c"
 DIRECTORY_D="$DIRECTORY_TEST/d"
 mkdir -p "$DIRECTORY_C" "$DIRECTORY_D"
 
-# 1. An edited file in rules.out/ is drift, and rules-check names the file.
-printf '\nlocal note\n' >> "$DIRECTORY_A/rules.out/prompts/03-conventions.md"
-expect_failure 'edited imported file' 'modified: rules.out/prompts/03-conventions.md' \
-    sh "$DIRECTORY_A/rules.out/scripts/rules-check.sh" "$DIRECTORY_A"
+# 1. An edited file in common.in/ is drift, and rules-check names the file.
+printf '\nlocal note\n' >> "$DIRECTORY_A/common.in/prompts/03-conventions.md"
+expect_failure 'edited imported file' 'modified: common.in/prompts/03-conventions.md' \
+    sh "$DIRECTORY_A/common.in/scripts/rules-check.sh" "$DIRECTORY_A"
 
-# 2. A deleted file in rules.out/ is reported as missing.
-rm "$DIRECTORY_B/rules.out/prompts/common/01-universal-rules.md"
-expect_failure 'deleted imported file' 'missing: rules.out/prompts/common/01-universal-rules.md' \
-    sh "$DIRECTORY_B/rules.out/scripts/rules-check.sh" "$DIRECTORY_B"
+# 2. A deleted file in common.in/ is reported as missing.
+rm "$DIRECTORY_B/common.in/prompts/common/01-universal-rules.md"
+expect_failure 'deleted imported file' 'missing: common.in/prompts/common/01-universal-rules.md' \
+    sh "$DIRECTORY_B/common.in/scripts/rules-check.sh" "$DIRECTORY_B"
 
 # 3. A project with no lock is refused outright.
 expect_failure 'missing lock' 'no rules.lock' \
@@ -71,16 +71,16 @@ expect_failure 'legacy lock' 'rules-pin.sh --convert' \
 # 5. Force-Restore via rules-import --force restores conformance.
 RULES_BUNDLE="$FILE_BUNDLE" sh "$DIRECTORY_A/scripts/rules-import.sh" "$DIRECTORY_A" --force >/dev/null \
     || fail 'rules-import --force failed'
-sh "$DIRECTORY_A/rules.out/scripts/rules-check.sh" "$DIRECTORY_A" >/dev/null \
+sh "$DIRECTORY_A/common.in/scripts/rules-check.sh" "$DIRECTORY_A" >/dev/null \
     || fail 'project did not return to conformance after rules-import --force'
 
-# 6. Tracking a file inside rules.out/ (other than .gitkeep) is refused.
+# 6. Tracking a file inside common.in/ (other than .gitkeep) is refused.
 if command -v git >/dev/null 2>&1; then
     git -C "$DIRECTORY_A" init -q
-    git -C "$DIRECTORY_A" add .gitignore rules.lock rules.out/.gitkeep
-    git -C "$DIRECTORY_A" add -f rules.out/VERSION
-    expect_failure 'tracked file in rules.out' 'version-controlled: rules.out/VERSION' \
-        sh "$DIRECTORY_A/rules.out/scripts/rules-check.sh" "$DIRECTORY_A"
+    git -C "$DIRECTORY_A" add .gitignore rules.lock common.in/.gitkeep
+    git -C "$DIRECTORY_A" add -f common.in/VERSION
+    expect_failure 'tracked file in common.in' 'version-controlled: common.in/VERSION' \
+        sh "$DIRECTORY_A/common.in/scripts/rules-check.sh" "$DIRECTORY_A"
 fi
 
 echo '02-integrity: ok'

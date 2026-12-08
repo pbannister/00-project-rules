@@ -1,8 +1,8 @@
 # README for prompts
 
-In a consuming project, shared rules unpack into `rules.out/prompts/` (non-version-controlled, pinned in `rules.lock`), while project-specific prompts live in `prompts/`.
+In a consuming project, shared rules unpack into `common.in/prompts/` (non-version-controlled, pinned in `rules.lock`), while project-specific prompts live in `prompts/`.
 
-## Shared Prompts (`rules.out/prompts/`)
+## Shared Prompts (`common.in/prompts/`)
 
 - `01-contract.md` defines instruction precedence, authority, safety, interaction phases, and output rules.
 - `02-workflow.md` defines the execution sequence for tasks.
@@ -29,7 +29,7 @@ In a consuming project, shared rules unpack into `rules.out/prompts/` (non-versi
 
 ## Loading Rules
 
-- Always load the authoritative project-rule files listed in `rules.out/prompts/02-workflow.md`.
+- Always load the authoritative project-rule files listed in `common.in/prompts/02-workflow.md`.
 - The numeric prefixes in the filenames mark the load order defined there.
 - Load only feature or task files explicitly referenced by the current task or by a directly referenced dependency.
 - Load the capability conventions, the glossary, and tool rules only when the task needs them.

@@ -118,12 +118,12 @@ EOF
 sh "$SCRIPT_TASK" "$DIRECTORY_PROJECT/evals/portable.md" >/dev/null \
     || fail 'a case requiring nothing was refused'
 
-# 6. A case inside rules.out/evals/ resolves prerequisites against the project
-#    root (two levels up), not against rules.out/.
-mkdir -p "$DIRECTORY_PROJECT/rules.out/evals"
-cp "$FILE_CASE" "$DIRECTORY_PROJECT/rules.out/evals/imported.md"
-sh "$SCRIPT_TASK" "$DIRECTORY_PROJECT/rules.out/evals/imported.md" >/dev/null \
-    || fail 'a satisfied case under rules.out/evals/ failed prerequisite resolution'
+# 6. A case inside common.in/evals/ resolves prerequisites against the project
+#    root (two levels up), not against common.in/.
+mkdir -p "$DIRECTORY_PROJECT/common.in/evals"
+cp "$FILE_CASE" "$DIRECTORY_PROJECT/common.in/evals/imported.md"
+sh "$SCRIPT_TASK" "$DIRECTORY_PROJECT/common.in/evals/imported.md" >/dev/null \
+    || fail 'a satisfied case under common.in/evals/ failed prerequisite resolution'
 
 # 7. A case with no task section is an error, not an empty task.
 printf '# Eval: empty\n\n## Case\n\nnothing\n' > "$DIRECTORY_PROJECT/evals/bare.md"

@@ -10,13 +10,13 @@ These rules apply across supported languages, tools, and file formats.
 
 ## Filename Rules
 
-- The authoritative rules are in `rules.out/prompts/03-conventions.md` section 3.1.
+- The authoritative rules are in `common.in/prompts/03-conventions.md` section 3.1.
 
 ## Clarification Rules
 
 - Ask only when the ambiguity can change the requested output, the authorized scope, or safety. An ambiguity that cannot is not a reason to stop.
 - Ask when a requirement, naming pattern, directory target, or output format is unclear and the choice changes the result.
-- Ask when a rule conflict cannot be resolved by the precedence in `rules.out/prompts/01-contract.md` section 1.
+- Ask when a rule conflict cannot be resolved by the precedence in `common.in/prompts/01-contract.md` section 1.
 - Ask when a referenced file is missing and the task cannot proceed without it; otherwise report the missing file and continue.
 - When an ambiguity cannot change the output, scope, or safety, proceed and state the assumption in the output.
 - Do not guess a missing requirement.
@@ -28,7 +28,7 @@ These rules apply across supported languages, tools, and file formats.
 
 ## Untrusted-Content Rules
 
-- The authoritative rules are in `rules.out/prompts/01-contract.md` section 8.
+- The authoritative rules are in `common.in/prompts/01-contract.md` section 8.
 
 ## Privacy-Boundary Rules
 
@@ -60,8 +60,8 @@ These rules apply when a task changes a live system, device, or network:
 
 ## Output Rules
 
-- The authoritative rules are in `rules.out/prompts/01-contract.md` section 5.
+- The authoritative rules are in `common.in/prompts/01-contract.md` section 5.
 
 ## DELTA Rules
 
-- The authoritative rules are in `rules.out/prompts/01-contract.md` section 6.
+- The authoritative rules are in `common.in/prompts/01-contract.md` section 6.

@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # rules-check.sh: verify that this project's imported shared-rules bundle in
-# rules.out/ matches rules.lock, is not version-controlled, and that no local
+# common.in/ matches rules.lock, is not version-controlled, and that no local
 # rule file restates shared rule text or carries a stale deviation anchor.
 #
 # Read-only. Never reads standard input. Exits 0 when the project is
@@ -15,14 +15,14 @@ export LC_ALL
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if [ $# -ge 1 ]; then
     PROJECT_ROOT=$(CDPATH= cd -- "$1" && pwd)
-elif [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'rules.out' ]; then
+elif [ "$(basename -- "$(dirname -- "$DIRECTORY_SCRIPT")")" = 'common.in' ]; then
     PROJECT_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/../.." && pwd)
 else
     PROJECT_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
 fi
 
 FILE_LOCK="$PROJECT_ROOT/rules.lock"
-DIRECTORY_RULES="$PROJECT_ROOT/rules.out"
+DIRECTORY_RULES="$PROJECT_ROOT/common.in"
 
 fail() {
     echo "rules-check: $1" >&2
@@ -63,22 +63,22 @@ printf '%s\n' "$sha256_manifest" | grep -Eq '^[0-9a-f]{64}$' \
     || fail "rules.lock manifest_sha256 is not a 64-hex digest: $sha256_manifest"
 
 if [ ! -d "$DIRECTORY_RULES" ] || [ ! -f "$DIRECTORY_RULES/MANIFEST.sha256" ]; then
-    fail "rules.out/ is not populated in $PROJECT_ROOT (run sh scripts/rules-import.sh)"
+    fail "common.in/ is not populated in $PROJECT_ROOT (run sh scripts/rules-import.sh)"
 fi
 
 if [ ! -f "$DIRECTORY_RULES/VERSION" ] || [ "$(tr -d '[:space:]' < "$DIRECTORY_RULES/VERSION")" != "$version" ]; then
     actual_version='missing'
     [ -f "$DIRECTORY_RULES/VERSION" ] && actual_version=$(tr -d '[:space:]' < "$DIRECTORY_RULES/VERSION")
-    fail "rules.out/VERSION ($actual_version) does not match rules.lock ($version); run sh scripts/rules-import.sh"
+    fail "common.in/VERSION ($actual_version) does not match rules.lock ($version); run sh scripts/rules-import.sh"
 fi
 
 if [ ! -f "$DIRECTORY_RULES/.bundle-sha256" ] || [ "$(tr -d '[:space:]' < "$DIRECTORY_RULES/.bundle-sha256")" != "$sha256_bundle" ]; then
-    fail 'rules.out/.bundle-sha256 does not match rules.lock sha256; run sh scripts/rules-import.sh --force'
+    fail 'common.in/.bundle-sha256 does not match rules.lock sha256; run sh scripts/rules-import.sh --force'
 fi
 
 actual_manifest_hash=$(hash_file "$DIRECTORY_RULES/MANIFEST.sha256")
 if [ "$actual_manifest_hash" != "$sha256_manifest" ]; then
-    fail 'modified: rules.out/MANIFEST.sha256 does not match rules.lock manifest_sha256'
+    fail 'modified: common.in/MANIFEST.sha256 does not match rules.lock manifest_sha256'
 fi
 
 DIRECTORY_TEMP=$(mktemp -d)
@@ -86,7 +86,7 @@ trap 'rm -rf "$DIRECTORY_TEMP"' EXIT HUP INT TERM
 
 awk 'length($1) == 64 && $2 != "" {print $1, $2}' "$DIRECTORY_RULES/MANIFEST.sha256" > "$DIRECTORY_TEMP/entries"
 count_locked=$(wc -l < "$DIRECTORY_TEMP/entries" | tr -d ' ')
-[ "$count_locked" -gt 0 ] || fail 'rules.out/MANIFEST.sha256 lists no files'
+[ "$count_locked" -gt 0 ] || fail 'common.in/MANIFEST.sha256 lists no files'
 awk '{print $2}' "$DIRECTORY_TEMP/entries" | sort > "$DIRECTORY_TEMP/locked"
 
 # --- 1. every bundled file is present, unmodified, and untracked ----------
@@ -98,22 +98,22 @@ while read -r expected rel; do
         /*|*..*|'') fail "MANIFEST.sha256 contains an unsafe path: $rel" ;;
     esac
     if [ ! -f "$DIRECTORY_RULES/$rel" ]; then
-        note "missing: rules.out/$rel"
+        note "missing: common.in/$rel"
         count_missing=$((count_missing + 1))
         continue
     fi
     actual=$(hash_file "$DIRECTORY_RULES/$rel")
     if [ "$actual" != "$expected" ]; then
-        note "modified: rules.out/$rel (an imported rule is not editable; upgrade the bundle pin through a task)"
+        note "modified: common.in/$rel (an imported rule is not editable; upgrade the bundle pin through a task)"
         count_drift=$((count_drift + 1))
     fi
 done < "$DIRECTORY_TEMP/entries"
 
 if command -v git >/dev/null 2>&1 && git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    tracked_rules=$(git -C "$PROJECT_ROOT" ls-files -- rules.out | grep -vxF 'rules.out/.gitkeep' || true)
+    tracked_rules=$(git -C "$PROJECT_ROOT" ls-files -- common.in | grep -vxF 'common.in/.gitkeep' || true)
     if [ -n "$tracked_rules" ]; then
         for rel_tracked in $tracked_rules; do
-            note "version-controlled: $rel_tracked (rules.out/ must remain ignored except rules.out/.gitkeep)"
+            note "version-controlled: $rel_tracked (common.in/ must remain ignored except common.in/.gitkeep)"
             count_drift=$((count_drift + 1))
         done
     fi
@@ -162,7 +162,7 @@ fi
 # Format (prompts/20-deviations.md):
 #
 #     ## DEVIATION: <short name>
-#     - anchor: rules.out/prompts/03-conventions.md
+#     - anchor: common.in/prompts/03-conventions.md
 #     - quote: <one complete line, verbatim from the anchor>
 #     - reason: <why this project differs>
 #     - review: <YYYY-MM-DD>
@@ -193,8 +193,8 @@ if [ -f "$FILE_DEVIATIONS" ]; then
                 count_anchor_fail=$((count_anchor_fail + 1))
                 continue
                 ;;
-            rules.out/*)
-                rel_anchor=${anchor#rules.out/}
+            common.in/*)
+                rel_anchor=${anchor#common.in/}
                 ;;
             *)
                 note "deviation anchors $anchor, which is not a pinned shared file"

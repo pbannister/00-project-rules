@@ -5,7 +5,7 @@ These conventions define formatting, naming, and repository structure.
 ## Applicability
 
 - Every section of this file applies to every task.
-- The capability conventions live in `rules.out/prompts/capabilities/artifacts/` and `rules.out/prompts/capabilities/execution/` and apply only when the project uses that capability; a project that does not use a capability ignores those rules, and a task that does not touch the capability does not load them.
+- The capability conventions live in `common.in/prompts/capabilities/artifacts/` and `common.in/prompts/capabilities/execution/` and apply only when the project uses that capability; a project that does not use a capability ignores those rules, and a task that does not touch the capability does not load them.
     - `artifacts/01-generated-documentation.md`
     - `artifacts/02-version-information.md`
     - `artifacts/03-generated-data-products.md`
@@ -15,7 +15,7 @@ These conventions define formatting, naming, and repository structure.
     - `execution/07-session-log.md`
     - `execution/08-delegation-authority.md`
     - `execution/09-failure-attribution.md`
-- The prose pipeline prompts live in `rules.out/prompts/prose/` and apply only when that pipeline runs.
+- The prose pipeline prompts live in `common.in/prompts/prose/` and apply only when that pipeline runs.
 - A project declares which capabilities it uses in its local project rule file, in a `## Capabilities In Use` section listing one backticked capability file per line.
 - A capability the project uses is a rule its tasks follow; a capability it does not declare is not in force, and its rules are not loaded.
 - A project that runs commands in a sandbox or against a live host declares the execution boundary capability, because that file owns the rule that a failure observed inside the boundary is evidence about the boundary first.
@@ -58,7 +58,7 @@ These conventions define formatting, naming, and repository structure.
 
 ## 2. Directory Naming
 
-The required directories, their purposes, and the placement rule are listed once, in `rules.out/prompts/01-contract.md` section 7. This section adds no directory of its own.
+The required directories, their purposes, and the placement rule are listed once, in `common.in/prompts/01-contract.md` section 7. This section adds no directory of its own.
 
 ## 3. Filename Structure
 
@@ -89,8 +89,8 @@ The required directories, their purposes, and the placement rule are listed once
 
 ## 4. Identifier Naming
 
-- Apply the rules in `rules.out/prompts/flavors/01-semantic-sort-naming.md`.
-- Language-specific naming rules live in `rules.out/prompts/flavors/`.
+- Apply the rules in `common.in/prompts/flavors/01-semantic-sort-naming.md`.
+- Language-specific naming rules live in `common.in/prompts/flavors/`.
 
 ## 5. Documentation
 
@@ -99,7 +99,7 @@ The required directories, their purposes, and the placement rule are listed once
 - Include comments only when requested or when they explain non-obvious behavior.
 - Customize a shared rule by extending, not forking: a project-specific rule goes in a local
   prompt file numbered after the shared ones, and an override quotes the rule it replaces.
-  `rules.out/scripts/rules-check.sh` fails on an edited imported rule file, so a fork cannot survive an upgrade.
+  `common.in/scripts/rules-check.sh` fails on an edited imported rule file, so a fork cannot survive an upgrade.
 
 ## 6. Repository Hygiene
 
@@ -111,7 +111,7 @@ The required directories, their purposes, and the placement rule are listed once
 - Generated build trees are path-bound: clean them when the repository is reached through a different path.
 - Keep source, prompt, and generated files in their own directories.
 - Commit messages use one line in imperative mood with a conventional prefix (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`) and a short summary.
-- A commit contains one task's files and that task's status updates; an outcome record is a separate commit (see `rules.out/prompts/02-workflow.md` §7.1).
+- A commit contains one task's files and that task's status updates; an outcome record is a separate commit (see `common.in/prompts/02-workflow.md` §7.1).
 - Commit source, prompts, records, and configuration only.
 - Live-state facts in hand-written documents carry a verification date: `verified 2026-08-22`.
 - Prefer generated documents over hand-written ones for anything that reflects live state.
@@ -127,9 +127,9 @@ It is an input a task may read, never a directory the project commits.
 
 - Clone a third-party repository under the host checkout root `$HOME/sources/`, never inside the project working tree.
 - The host checkout root is a host path and is not the repository's `sources/` directory; the two share a name and nothing else.
-- Write it environment-relative as `$HOME/sources/`; a literal absolute home path is refused by the committed-path rule in `rules.out/prompts/01-contract.md` section 7.
+- Write it environment-relative as `$HOME/sources/`; a literal absolute home path is refused by the committed-path rule in `common.in/prompts/01-contract.md` section 7.
 - A project whose host checkout root differs declares it in its project section.
-- Pin a checkout the project depends on, per `rules.out/prompts/capabilities/artifacts/05-pinned-dependencies.md`.
+- Pin a checkout the project depends on, per `common.in/prompts/capabilities/artifacts/05-pinned-dependencies.md`.
 - A checkout found inside the working tree is a defect: move it to the host checkout root and remove the in-tree copy.
 
 ## 7. File Operations
@@ -160,5 +160,5 @@ A script must complete without a human at the terminal.
 
 ## 8. Output
 
-- The output rules are in `rules.out/prompts/01-contract.md` section 5; the scope rules are in `rules.out/prompts/common/01-universal-rules.md`.
+- The output rules are in `common.in/prompts/01-contract.md` section 5; the scope rules are in `common.in/prompts/common/01-universal-rules.md`.
 - Praise and affirmation filler are output defects: they raise confidence without adding information.
