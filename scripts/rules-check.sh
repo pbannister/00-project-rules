@@ -214,11 +214,36 @@ if [ -f "$FILE_DEVIATIONS" ]; then
     done < "$DIRECTORY_TEMP/deviations"
 fi
 
+# --- 3.5 every customized inherited document records the pinned version -----
+#
+# A project document whose name matches an inherited document and that carries a
+# `## How this project does it` section was customized from some bundle version.
+# The `Customized from v<version>.` line under that section is the anchor: when
+# a later bundle rewrites the inherited text the recorded version no longer
+# matches the pin, so the check fails and someone re-reviews the customization
+# instead of inheriting it silently (common.in/prompts/01-contract.md section 7).
+
+count_custom=0
+DIRECTORY_INHERITED="$DIRECTORY_RULES/documents"
+if [ -d "$DIRECTORY_INHERITED" ]; then
+    for file_bundle in "$DIRECTORY_INHERITED"/*.md; do
+        [ -f "$file_bundle" ] || continue
+        name_document=$(basename -- "$file_bundle")
+        file_local="$PROJECT_ROOT/documents/$name_document"
+        [ -f "$file_local" ] || continue
+        grep -q '^## How this project does it' "$file_local" || continue
+        if ! grep -qF -- "Customized from v$version." "$file_local"; then
+            note "customized inherited document documents/$name_document does not record the pinned v$version it was customized from (re-review it; add the Customized from line under ## How this project does it)"
+            count_custom=$((count_custom + 1))
+        fi
+    done
+fi
+
 # --- 4. report ------------------------------------------------------------
 
-total=$((count_missing + count_drift + count_restated + count_anchor_fail))
+total=$((count_missing + count_drift + count_restated + count_anchor_fail + count_custom))
 if [ "$total" -ne 0 ]; then
-    fail "$total problem(s): $count_missing missing, $count_drift modified, $count_restated restated, $count_anchor_fail stale deviation(s), at v$version"
+    fail "$total problem(s): $count_missing missing, $count_drift modified, $count_restated restated, $count_anchor_fail stale deviation(s), $count_custom unrecorded customization(s), at v$version"
 fi
 
 echo "rules-check: ok (v$version, $count_locked files, $count_deviation deviation(s))"

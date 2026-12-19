@@ -168,6 +168,7 @@ The required directories, and where a new file goes:
 - Log filenames must begin with the sortable prefix `YYYY-MM-DD-HH-MM-SS-<description>.log`.
 - Place every new file in a directory listed here or in the permitted root set.
 - A document this project writes goes in `documents/`; an inherited document arrives in `common.in/documents/` with the bundle and is never edited.
+- A project document whose file name matches an inherited document and that carries a `## How this project does it` section records the bundle version it was customized from, as a `Customized from v<version>.` line under that section. `common.in/scripts/rules-check.sh` fails when the recorded version is not the pinned bundle's, so a bundle upgrade that rewrites the inherited text forces a re-review instead of inheriting a stale customization silently.
 - The project structure is the canonical root-level files, any declared tool-specific root files or directories, and the directories listed here.
 - Generated directories and files must follow the generated-file rules in `common.in/prompts/03-conventions.md`.
 

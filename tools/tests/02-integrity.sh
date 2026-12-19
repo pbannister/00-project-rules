@@ -83,5 +83,20 @@ if command -v git >/dev/null 2>&1; then
         sh "$DIRECTORY_A/common.in/scripts/rules-check.sh" "$DIRECTORY_A"
 fi
 
+# 7. A customized inherited document must record the pinned version it was
+#    customized from; missing, stale, and current markers.
+DIRECTORY_E=$(new_project e)
+mkdir -p "$DIRECTORY_E/documents"
+FILE_DOC="$DIRECTORY_E/documents/06-project-pages.md"
+printf '# Project Pages\n\n## How this project does it\n\n- local note.\n' > "$FILE_DOC"
+expect_failure 'customized doc without marker' 'unrecorded customization' \
+    sh "$DIRECTORY_E/common.in/scripts/rules-check.sh" "$DIRECTORY_E"
+printf 'Customized from v9.9.9.\n' >> "$FILE_DOC"
+expect_failure 'customized doc with stale marker' 'unrecorded customization' \
+    sh "$DIRECTORY_E/common.in/scripts/rules-check.sh" "$DIRECTORY_E"
+printf 'Customized from v%s.\n' "$version" >> "$FILE_DOC"
+sh "$DIRECTORY_E/common.in/scripts/rules-check.sh" "$DIRECTORY_E" >/dev/null \
+    || fail 'project did not conform with a current customization marker'
+
 echo '02-integrity: ok'
 exit 0

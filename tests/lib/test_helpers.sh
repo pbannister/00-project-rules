@@ -38,8 +38,20 @@ pass_test() {
 # project-owned, so a project adds its own helpers there instead of forking
 # this file. Resolve it whether the calling test lives in `tests/` or in
 # `common.in/tests/`, and guard against double-sourcing.
+#
+# PROJECT_ROOT is exported before the project file is sourced, so an extension
+# reads the repository root from it instead of re-deriving the root from $0:
+# $0 is the calling test's path, and it sits one level down for a test under
+# tests/ but two for a shared test under common.in/tests/. An extension that
+# re-derives from $0 alone breaks the moment a shared test sources it.
 if [ "${_PROJECT_HELPERS_LOADED:-0}" != 1 ]; then
     _directory_caller=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+    if [ "$(basename -- "$(dirname -- "$_directory_caller")")" = 'common.in' ]; then
+        PROJECT_ROOT=$(CDPATH= cd -- "$_directory_caller/../.." && pwd)
+    else
+        PROJECT_ROOT=$(CDPATH= cd -- "$_directory_caller/.." && pwd)
+    fi
+    export PROJECT_ROOT
     if [ -f "$_directory_caller/lib/project_helpers.sh" ]; then
         _PROJECT_HELPERS_LOADED=1
         . "$_directory_caller/lib/project_helpers.sh"

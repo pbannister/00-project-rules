@@ -45,3 +45,9 @@ is a small tracked shim that delegates to it.
 A project that needs more puts it in `tests/lib/project_helpers.sh`, which is
 project-owned and tracked in the project. The shared helper sources it when
 present, so the additions survive every rules upgrade.
+
+An extension is sourced with `PROJECT_ROOT` already exported: read the
+repository root from it. Do not re-derive the root from `$0` — `$0` is the
+calling test's path, one level below the root for a test under `tests/` but two
+for a shared test under `common.in/tests/`, so a `$0`-relative derivation
+silently points inside `common.in/` the moment a shared test sources the file.

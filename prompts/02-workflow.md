@@ -103,7 +103,7 @@ Rules:
 
 - Number tests in reserved bands so lexical order is execution order; the bands are listed in `common.in/tests/README.md`.
 - Share helpers in `tests/lib/`, sourced by a test and never executed by the runner.
-- A test never touches the real system: sandbox `HOME` and XDG paths into a temporary directory, serve HTTP on `127.0.0.1`, and use no outside network.
+- A test never touches the real system: sandbox `HOME` and XDG paths into the test's own `tests.out/<test-name>/` working directory (`common.in/prompts/01-contract.md` section 7; never `/tmp`), serve HTTP on `127.0.0.1`, and use no outside network.
 - Keep tests that change live state outside `make test`.
 - Keep spec-derived sample inputs in `dataflow.in/` and use them as fixtures.
 - A behavioral fix to executable code ships a regression test that fails against the pre-fix implementation; a fix with no applicable test mechanism is exempt.

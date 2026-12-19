@@ -10,6 +10,46 @@ branches. A date and a counter say *when*, not *how much*, so every entry states
 its **impact**, and every entry that is not wording or internal names the test or
 eval that covers it. The impact classes are in `README.md`.
 
+## [2026-12-19.1] - 2026-12-19
+
+Impact: breaking — a customized inherited document must now record the pinned
+bundle version it was customized from, and `rules-check` fails until it does, so
+an upgrade that rewrites the inherited text forces a re-review instead of
+inheriting a stale customization silently. Found converting
+`gnome-appimage-integration`: its `documents/06-project-pages.md` carried project
+content below `## How this project does it` on a base text the bundle had
+rewritten, and nothing failed.
+
+### Added
+
+- `prompts/01-contract.md` section 7: the `Customized from v<version>.` line rule
+  for a project document whose name matches an inherited document and carries a
+  `## How this project does it` section.
+- `scripts/rules-check.sh` part 3.5 enforces it, failing on a missing or stale
+  marker and naming the document.
+
+### Changed
+
+- `tests/lib/test_helpers.sh` exports `PROJECT_ROOT` before sourcing
+  `tests/lib/project_helpers.sh`, so an extension reads the root from the
+  variable; `$0`-relative derivations broke the moment a shared test under
+  `common.in/tests/` sourced the file (`gnome-appimage-integration` hit exactly
+  this during conversion). `tests/README.md` states the caller-independence rule.
+- `prompts/02-workflow.md` section 4.2: a test's temporary directory is its own
+  `tests.out/<test-name>/` working directory, reconciling the wording with
+  contract section 7's never-`/tmp` rule.
+- `tools/rules-pin.sh`: the lock header names the post-review record commit;
+  a kept "locally edited" document now carries a review note; a conversion notes
+  tests that still scratch with `mktemp -d`.
+
+### Removed
+
+- Nothing.
+
+Covered by: `tools/tests/02-integrity.sh` (missing, stale, and current
+customization markers) and `tools/tests/10-project-helpers.sh` (PROJECT_ROOT seen
+by a project helper sourced from a shared and a local caller).
+
 ## [2026-12-08.7] - 2026-12-08
 
 Impact: wording — a correction to v2026-12-08.6. The per-layer numbering
